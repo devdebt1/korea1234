@@ -45,33 +45,39 @@ const Discontinued = () => {
           </p>
         </div>
 
-        <div className="pt-4">
-          <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-4">
-            Recommended alternatives
-          </h2>
-          <ul className="grid gap-3 text-left">
-            {alternatives.map((site) => (
-              <li key={site.url}>
-                <a
-                  href={site.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-4 p-4 rounded-lg border border-border/60 bg-surface-1 hover:border-primary/60 hover:bg-surface-2 transition-colors"
-                >
-                  <div className="min-w-0">
-                    <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
-                      {site.name}
+        {[
+          { title: "Korean & Asian Dramas", items: asianAlternatives },
+          { title: "Movies & TV Shows", items: generalAlternatives },
+          { title: "Anime", items: animeAlternatives },
+        ].map((section) => (
+          <div key={section.title} className="pt-4 text-left">
+            <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-4 text-center">
+              {section.title}
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {section.items.map((site) => (
+                <li key={site.url}>
+                  <a
+                    href={site.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-between gap-4 p-4 rounded-lg border border-border/60 bg-surface-1 hover:border-primary/60 hover:bg-surface-2 transition-colors h-full"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                        {site.name}
+                      </div>
+                      <div className="text-sm text-muted-foreground truncate">
+                        {site.description}
+                      </div>
                     </div>
-                    <div className="text-sm text-muted-foreground truncate">
-                      {site.description}
-                    </div>
-                  </div>
-                  <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary flex-shrink-0" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+                    <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary flex-shrink-0" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
 
         <p className="text-xs text-muted-foreground pt-8">
           © {new Date().getFullYear()} Hallyu+ — Service permanently offline.
