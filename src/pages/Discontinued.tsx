@@ -30,8 +30,8 @@ const animeAlternatives = [
 
 const Discontinued = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center px-4 py-16">
-      <div className="max-w-2xl w-full text-center space-y-8">
+    <div className="min-h-screen bg-background text-foreground flex flex-col items-center px-4 py-16">
+      <div className="max-w-4xl w-full text-center space-y-8">
         <Logo size="lg" />
 
         <div className="space-y-3">
