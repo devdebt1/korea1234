@@ -23,6 +23,16 @@ const MESSAGE_TYPES = [
   { id: "custom", label: "Custom", icon: MessageSquare, color: "#10b981" },
 ];
 
+const DISCONTINUATION_PRESET = {
+  type: "alert",
+  channel: "main" as const,
+  title: "📢 Hallyu+ Has Been Discontinued",
+  message:
+    "Hey everyone 💜\n\nIt's with a heavy heart that we're letting you know **Hallyu+ has been officially discontinued**. The site is no longer operating, and there will be no more updates or new content.\n\nThank you so much for being part of this journey with us — every drama marathon, every late-night binge, every comment and reaction meant the world. 🙏\n\n**Where to watch now:**\n• [KissKH](https://kisskh.do) — Asian dramas, movies & anime\n• [DoraWatch](https://dorawatch.to) — Korean & Asian dramas\n• [MyDramaList](https://mydramalist.com) — Track your dramas\n• [Viki](https://www.viki.com) — Licensed K-dramas\n• [FMovies](https://fmoviesz.to) — General movies & TV\n• [HiAnime](https://hianime.to) — Anime streaming\n\nStay safe, keep watching, and thank you for everything. ❤️\n\n— The Hallyu+ Team",
+  color: "#ef4444",
+  pingEveryone: true,
+};
+
 interface CustomField {
   name: string;
   value: string;
@@ -119,6 +129,40 @@ export const DiscordMessenger = () => {
 
   return (
     <div className="space-y-6">
+      {/* Quick Presets */}
+      <div className="rounded-xl border-2 border-destructive/40 bg-destructive/5 p-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-sm">Site Discontinuation Announcement</p>
+              <p className="text-xs text-muted-foreground">Pre-filled message about Hallyu+ shutting down with alternative sites.</p>
+            </div>
+          </div>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              setType(DISCONTINUATION_PRESET.type);
+              setChannel(DISCONTINUATION_PRESET.channel);
+              setTitle(DISCONTINUATION_PRESET.title);
+              setMessage(DISCONTINUATION_PRESET.message);
+              setColor(DISCONTINUATION_PRESET.color);
+              setPingEveryone(DISCONTINUATION_PRESET.pingEveryone);
+              setImageUrl("");
+              setThumbnailUrl("");
+              setFields([]);
+              setShowRating(false);
+              setRating(null);
+              toast.success("Discontinuation message loaded — review and send when ready");
+            }}
+            className="gap-2"
+          >
+            <Sparkles className="h-4 w-4" /> Load Preset
+          </Button>
+        </div>
+      </div>
+
       {/* Message Type Selector */}
       <div>
         <Label className="text-sm font-medium mb-3 block">Message Type</Label>
