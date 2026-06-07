@@ -129,6 +129,40 @@ export const DiscordMessenger = () => {
 
   return (
     <div className="space-y-6">
+      {/* Quick Presets */}
+      <div className="rounded-xl border-2 border-destructive/40 bg-destructive/5 p-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-sm">Site Discontinuation Announcement</p>
+              <p className="text-xs text-muted-foreground">Pre-filled message about Hallyu+ shutting down with alternative sites.</p>
+            </div>
+          </div>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              setType(DISCONTINUATION_PRESET.type);
+              setChannel(DISCONTINUATION_PRESET.channel);
+              setTitle(DISCONTINUATION_PRESET.title);
+              setMessage(DISCONTINUATION_PRESET.message);
+              setColor(DISCONTINUATION_PRESET.color);
+              setPingEveryone(DISCONTINUATION_PRESET.pingEveryone);
+              setImageUrl("");
+              setThumbnailUrl("");
+              setFields([]);
+              setShowRating(false);
+              setRating(null);
+              toast.success("Discontinuation message loaded — review and send when ready");
+            }}
+            className="gap-2"
+          >
+            <Sparkles className="h-4 w-4" /> Load Preset
+          </Button>
+        </div>
+      </div>
+
       {/* Message Type Selector */}
       <div>
         <Label className="text-sm font-medium mb-3 block">Message Type</Label>
