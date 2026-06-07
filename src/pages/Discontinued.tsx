@@ -1,13 +1,31 @@
 import { ExternalLink } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
-const alternatives = [
+const asianAlternatives = [
   { name: "KissKH", url: "https://kisskh.do", description: "Asian dramas, movies & anime with subtitles" },
+  { name: "DoraWatch", url: "https://dorawatch.to", description: "Korean & Asian dramas with multi-language subs" },
   { name: "MyDramaList", url: "https://mydramalist.com", description: "Discover and track Asian dramas" },
   { name: "Viki", url: "https://www.viki.com", description: "Licensed Korean & Asian dramas" },
   { name: "Kocowa+", url: "https://www.kocowa.com", description: "Official Korean content streaming" },
   { name: "AsianCrush", url: "https://www.asiancrush.com", description: "Free Asian movies & shows" },
   { name: "DramaCool", url: "https://dramacool.com.pa", description: "Korean, Chinese & Japanese dramas" },
+];
+
+const generalAlternatives = [
+  { name: "FMovies", url: "https://fmoviesz.to", description: "Movies and TV shows, large catalog" },
+  { name: "SFlix", url: "https://sflix.to", description: "Free movies & series in HD" },
+  { name: "HiMovies", url: "https://himovies.sx", description: "HD movies and TV without signup" },
+  { name: "Cineby", url: "https://www.cineby.app", description: "Modern clean UI for movies & TV" },
+  { name: "BFlix", url: "https://bflix.gs", description: "Free streaming, movies & series" },
+  { name: "Movies7", url: "https://movies7.to", description: "Big movie & TV library" },
+  { name: "Soap2Day", url: "https://soap2day.day", description: "Classic free movie streaming" },
+  { name: "GoMovies", url: "https://gomovies-online.cam", description: "Movies and shows in HD" },
+];
+
+const animeAlternatives = [
+  { name: "HiAnime", url: "https://hianime.to", description: "Anime with subs & dubs in HD" },
+  { name: "AniWatch", url: "https://aniwatchtv.to", description: "Free anime streaming, large library" },
+  { name: "9anime", url: "https://9animetv.to", description: "Popular anime streaming site" },
 ];
 
 const Discontinued = () => {
