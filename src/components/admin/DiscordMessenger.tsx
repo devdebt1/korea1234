@@ -23,6 +23,16 @@ const MESSAGE_TYPES = [
   { id: "custom", label: "Custom", icon: MessageSquare, color: "#10b981" },
 ];
 
+const DISCONTINUATION_PRESET = {
+  type: "alert",
+  channel: "main" as const,
+  title: "📢 Hallyu+ Has Been Discontinued",
+  message:
+    "Hey everyone 💜\n\nIt's with a heavy heart that we're letting you know **Hallyu+ has been officially discontinued**. The site is no longer operating, and there will be no more updates or new content.\n\nThank you so much for being part of this journey with us — every drama marathon, every late-night binge, every comment and reaction meant the world. 🙏\n\n**Where to watch now:**\n• [KissKH](https://kisskh.do) — Asian dramas, movies & anime\n• [DoraWatch](https://dorawatch.to) — Korean & Asian dramas\n• [MyDramaList](https://mydramalist.com) — Track your dramas\n• [Viki](https://www.viki.com) — Licensed K-dramas\n• [FMovies](https://fmoviesz.to) — General movies & TV\n• [HiAnime](https://hianime.to) — Anime streaming\n\nStay safe, keep watching, and thank you for everything. ❤️\n\n— The Hallyu+ Team",
+  color: "#ef4444",
+  pingEveryone: true,
+};
+
 interface CustomField {
   name: string;
   value: string;
