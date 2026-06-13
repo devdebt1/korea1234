@@ -2,7 +2,15 @@ import { useState, useEffect } from "react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Radio, Calendar, MapPin, Tv, RefreshCw, Globe } from "lucide-react";
+import {
+  Radio,
+  Calendar,
+  MapPin,
+  Tv,
+  RefreshCw,
+  Globe,
+  ExternalLink,
+} from "lucide-react";
 
 // 24h of Le Mans 2026 — race start: Saturday 13 June 2026, 16:00 CEST (14:00 UTC)
 const RACE_START_UTC = new Date("2026-06-13T14:00:00Z").getTime();
@@ -10,64 +18,71 @@ const RACE_END_UTC = RACE_START_UTC + 24 * 60 * 60 * 1000;
 
 type Channel = {
   name: string;
-  country: string;
+  lang: string;
   url: string;
   note?: string;
 };
 
+// All dlhd.pk IDs verified via their public listings.
 const CHANNELS: Channel[] = [
+  // --- English ---
   {
-    name: "Eurosport 1 (UK/EU)",
-    country: "🇬🇧 English",
-    url: "https://embedsports.top/embed/alpha/eurosport-1/1",
+    name: "Eurosport 1 (English)",
+    lang: "🇬🇧 English",
+    url: "https://dlhd.pk/stream/stream-231.php",
+    note: "Eurosport feed with English commentary",
   },
   {
-    name: "Eurosport 1 — Mirror",
-    country: "🇬🇧 English",
-    url: "https://sportsurge.club/embed/eurosport1",
+    name: "Eurosport 2 (English)",
+    lang: "🇬🇧 English",
+    url: "https://dlhd.pk/stream/stream-232.php",
   },
   {
-    name: "Eurosport 2 (UK/EU)",
-    country: "🇬🇧 English",
-    url: "https://embedsports.top/embed/alpha/eurosport-2/1",
-  },
-  {
-    name: "Motor Trend / HBO Max",
-    country: "🇺🇸 English",
-    url: "https://embedsports.top/embed/alpha/motortrend/1",
-    note: "Official US broadcaster of the FIA WEC",
-  },
-  {
-    name: "Discovery+ (UK)",
-    country: "🇬🇧 English",
-    url: "https://www.thedaddylive.click/embed/stream-44.php",
+    name: "TNT Sports 1 UK",
+    lang: "🇬🇧 English",
+    url: "https://dlhd.pk/stream/stream-31.php",
+    note: "UK sports backup feed",
   },
   {
     name: "FIA WEC — Official YouTube",
-    country: "🌐 English",
-    url: "https://www.youtube.com/embed/live_stream?channel=UCWQXNmqu8m0fbcxlfHwhSAQ&autoplay=1",
-    note: "Free official highlights & pit lane feed",
+    lang: "🌐 English",
+    url: "https://www.youtube.com/embed/live_stream?channel=UCwU7U7PiarcJKLjDJTnANjw&autoplay=1",
+    note: "Free official pit lane / highlights feed",
+  },
+  // --- Dutch ---
+  {
+    name: "Ziggo Sport NL",
+    lang: "🇳🇱 Nederlands",
+    url: "https://dlhd.pk/stream/stream-393.php",
+    note: "Hoofdkanaal Ziggo Sport",
   },
   {
-    name: "Radio Le Mans (Audio)",
-    country: "🎙️ English",
-    url: "https://www.youtube.com/embed/live_stream?channel=UCwQGY_HQc8KOJ7Pu_DqJa6w&autoplay=1",
-    note: "Legendary English-language audio commentary",
+    name: "Ziggo Sport 2 NL",
+    lang: "🇳🇱 Nederlands",
+    url: "https://dlhd.pk/stream/stream-398.php",
+  },
+  {
+    name: "Eurosport 1 NL",
+    lang: "🇳🇱 Nederlands",
+    url: "https://dlhd.pk/stream/stream-233.php",
+    note: "Nederlandse Eurosport-uitzending",
+  },
+  // --- French (backup) ---
+  {
+    name: "Eurosport 1 France",
+    lang: "🇫🇷 Français",
+    url: "https://dlhd.pk/stream/stream-772.php",
+    note: "Backup with French commentary",
   },
 ];
 
-function useCountdown(target: number) {
+function useNow() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  const diff = Math.max(0, target - now);
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor((diff % 86400000) / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  const s = Math.floor((diff % 60000) / 1000);
-  return { diff, d, h, m, s };
+  return now;
 }
 
 const Box = ({ value, label }: { value: number; label: string }) => (
@@ -84,9 +99,14 @@ const Box = ({ value, label }: { value: number; label: string }) => (
 const Discontinued = () => {
   const [streamIdx, setStreamIdx] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
-  const { diff, d, h, m, s } = useCountdown(RACE_START_UTC);
+  const now = useNow();
 
-  const now = Date.now();
+  const diff = Math.max(0, RACE_START_UTC - now);
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+
   const isLive = now >= RACE_START_UTC && now <= RACE_END_UTC;
   const isFinished = now > RACE_END_UTC;
   const stream = CHANNELS[streamIdx];
@@ -113,7 +133,7 @@ const Discontinued = () => {
           </div>
           <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
             <Globe className="h-4 w-4" />
-            English Broadcasters
+            EN · NL · FR
           </div>
         </div>
       </header>
@@ -147,7 +167,7 @@ const Discontinued = () => {
               <Box value={s} label="Sec" />
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              Streams will go live automatically when broadcast begins.
+              Streams go live automatically when the broadcast begins.
             </p>
           </div>
         )}
@@ -156,17 +176,28 @@ const Discontinued = () => {
           <div className="text-sm">
             <span className="text-muted-foreground">Now watching:</span>{" "}
             <span className="font-semibold">{stream.name}</span>{" "}
-            <span className="text-xs text-muted-foreground">({stream.country})</span>
+            <span className="text-xs text-muted-foreground">({stream.lang})</span>
           </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setReloadKey((k) => k + 1)}
-            className="gap-1"
-          >
-            <RefreshCw className="h-3 w-3" />
-            Reload
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setReloadKey((k) => k + 1)}
+              className="gap-1"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Reload
+            </Button>
+            <a
+              href={stream.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded hover:bg-card/60 text-muted-foreground"
+            >
+              <ExternalLink className="h-3 w-3" />
+              Open in new tab
+            </a>
+          </div>
         </div>
 
         <div className="relative rounded-xl overflow-hidden bg-black border border-border/40 shadow-2xl aspect-video">
@@ -177,18 +208,19 @@ const Discontinued = () => {
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             allowFullScreen
             referrerPolicy="no-referrer"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
           />
         </div>
 
-        {stream.note && (
-          <p className="mt-2 text-xs text-muted-foreground text-center">{stream.note}</p>
-        )}
+        <p className="mt-2 text-xs text-muted-foreground text-center">
+          {stream.note ? `${stream.note} · ` : ""}
+          If the player stays black, click <strong>Open in new tab</strong> — some
+          providers block iframe embedding.
+        </p>
 
         <div className="mt-6">
           <h2 className="text-sm font-semibold mb-3 flex items-center gap-2">
             <Tv className="h-4 w-4" />
-            English-language channels
+            All channels
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {CHANNELS.map((c, i) => (
@@ -206,7 +238,7 @@ const Discontinued = () => {
               >
                 <div className="font-medium text-sm">{c.name}</div>
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  {c.country}
+                  {c.lang}
                   {c.note ? ` · ${c.note}` : ""}
                 </div>
               </button>
@@ -216,14 +248,15 @@ const Discontinued = () => {
 
         <div className="mt-8 rounded-lg border border-border/40 bg-card/30 p-4 text-sm text-muted-foreground text-center">
           Hallyu+ is offline. This page is temporarily dedicated to broadcasting
-          the <strong className="text-foreground">24 Hours of Le Mans 2026</strong>{" "}
-          in English. If a stream is down, switch to another channel above or hit Reload.
+          the <strong className="text-foreground">24 Hours of Le Mans 2026</strong> in
+          English, Dutch and French. If a stream is down, switch channel or open it
+          in a new tab.
         </div>
       </main>
 
       <footer className="container mx-auto px-4 py-6 text-center text-xs text-muted-foreground">
-        Streams are sourced from third-party providers and are not hosted by Hallyu+.
-        All trademarks belong to their respective owners.
+        Streams are sourced from third-party providers and are not hosted by
+        Hallyu+. All trademarks belong to their respective owners.
       </footer>
     </div>
   );
