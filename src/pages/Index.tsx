@@ -4,22 +4,11 @@ import { Navbar } from "@/components/Navbar";
 import { HeroBanner } from "@/components/HeroBanner";
 import { Footer } from "@/components/Footer";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
-import {
-  fetchTrendingMovies,
-  fetchPopularMovies,
-  fetchTopRatedMovies,
-  fetchUpcomingMovies,
-  fetchNowPlayingMovies,
-  fetchTrendingAll,
-  fetchTrendingTV,
-  discoverMovies,
-  discoverTV,
-  fetchKDramas,
-} from "@/lib/tmdb";
-import { getContinueWatching, WatchProgress, removeWatchProgress } from "@/lib/watchHistory";
-import { useWatchHistory } from "@/hooks/useWatchHistory";
 import { MovieCarousel } from "@/components/MovieCarousel";
 import { PageTransition } from "@/components/PageTransition";
+import { fetchKDramas, fetchKMovies } from "@/lib/tmdb";
+import { getContinueWatching, WatchProgress, removeWatchProgress } from "@/lib/watchHistory";
+import { useWatchHistory } from "@/hooks/useWatchHistory";
 import { Movie } from "@/lib/tmdb";
 
 const Index = () => {
@@ -29,9 +18,9 @@ const Index = () => {
   useEffect(() => {
     const progressItems = getContinueWatching();
     const historyItems = getHistory();
-    const progressIds = new Set(progressItems.map((p) => p.movieId));
-    const historyAsMovies: WatchProgress[] = historyItems
-      .filter((h) => !progressIds.has(h.contentId))
+    const ids = new Set(progressItems.map((p) => p.movieId));
+    const extra: WatchProgress[] = historyItems
+      .filter((h) => !ids.has(h.contentId))
       .slice(0, 10)
       .map((h) => ({
         movieId: h.contentId,
@@ -43,59 +32,47 @@ const Index = () => {
         duration: 0,
         lastWatched: h.lastWatched,
       }));
-    setContinueWatching([...progressItems, ...historyAsMovies].slice(0, 15));
+    setContinueWatching([...progressItems, ...extra].slice(0, 15));
   }, [getHistory]);
 
-  const { data: trendingData, isLoading } = useQuery({
-    queryKey: ["trending"],
-    queryFn: () => fetchTrendingMovies("week"),
-  });
-  const { data: trendingAllData } = useQuery({
-    queryKey: ["trending-all"],
-    queryFn: () => fetchTrendingAll("day"),
-  });
-  const { data: trendingTVData } = useQuery({
-    queryKey: ["trending-tv"],
-    queryFn: () => fetchTrendingTV("week"),
-  });
-  const { data: popularData } = useQuery({
-    queryKey: ["popular"],
-    queryFn: () => fetchPopularMovies(),
-  });
-  const { data: topRatedData } = useQuery({
-    queryKey: ["topRated"],
-    queryFn: () => fetchTopRatedMovies(),
-  });
-  const { data: upcomingData } = useQuery({
-    queryKey: ["upcoming"],
-    queryFn: () => fetchUpcomingMovies(),
-  });
-  const { data: nowPlayingData } = useQuery({
-    queryKey: ["nowPlaying"],
-    queryFn: () => fetchNowPlayingMovies(),
-  });
-  const { data: actionData } = useQuery({
-    queryKey: ["discover-action"],
-    queryFn: () => discoverMovies({ withGenres: "28", sortBy: "popularity.desc" }),
-  });
-  const { data: comedyData } = useQuery({
-    queryKey: ["discover-comedy"],
-    queryFn: () => discoverMovies({ withGenres: "35", sortBy: "popularity.desc" }),
-  });
-  const { data: horrorData } = useQuery({
-    queryKey: ["discover-horror"],
-    queryFn: () => discoverMovies({ withGenres: "27", sortBy: "popularity.desc" }),
-  });
-  const { data: animeData } = useQuery({
-    queryKey: ["discover-anime"],
-    queryFn: () => discoverTV({ withGenres: "16", sortBy: "popularity.desc" }),
-  });
-  const { data: kdramaData } = useQuery({
-    queryKey: ["kdrama-home"],
+  const { data: trending, isLoading } = useQuery({
+    queryKey: ["kdrama-home", "trending"],
     queryFn: () => fetchKDramas("popularity.desc"),
   });
+  const { data: latest } = useQuery({
+    queryKey: ["kdrama-home", "latest"],
+    queryFn: () => fetchKDramas("first_air_date.desc"),
+  });
+  const { data: originals } = useQuery({
+    queryKey: ["kdrama-home", "originals"],
+    queryFn: () => fetchKDramas("vote_average.desc"),
+  });
+  const { data: romance } = useQuery({
+    queryKey: ["kdrama-home", "romance"],
+    queryFn: () => fetchKDramas("popularity.desc", 1, "10749"),
+  });
+  const { data: thriller } = useQuery({
+    queryKey: ["kdrama-home", "thriller"],
+    queryFn: () => fetchKDramas("popularity.desc", 1, "9648,80"),
+  });
+  const { data: comedy } = useQuery({
+    queryKey: ["kdrama-home", "comedy"],
+    queryFn: () => fetchKDramas("popularity.desc", 1, "35"),
+  });
+  const { data: kmovies } = useQuery({
+    queryKey: ["kdrama-home", "movies"],
+    queryFn: () => fetchKMovies("popularity.desc"),
+  });
+  const { data: variety } = useQuery({
+    queryKey: ["kdrama-home", "variety"],
+    queryFn: () => fetchKDramas("popularity.desc", 1, "10764"),
+  });
+  const { data: topRated } = useQuery({
+    queryKey: ["kdrama-home", "top"],
+    queryFn: () => fetchKDramas("vote_count.desc"),
+  });
 
-  const continueWatchingMovies: Movie[] = continueWatching
+  const cwMovies: Movie[] = continueWatching
     .filter((item) => item.posterPath)
     .map((item) => ({
       id: item.movieId,
@@ -133,14 +110,13 @@ const Index = () => {
       <div className="min-h-screen bg-background">
         <Navbar />
 
-        {trendingData?.results && <HeroBanner movies={trendingData.results} />}
+        {trending?.results && <HeroBanner movies={trending.results} />}
 
         <main className="py-6 space-y-8">
-          {/* Continue Watching */}
-          {continueWatchingMovies.length > 0 && (
+          {cwMovies.length > 0 && (
             <MovieCarousel
               title="Continue Watching"
-              movies={continueWatchingMovies}
+              movies={cwMovies}
               showProgress
               progressData={progressData}
               onRemove={(movieId) => {
@@ -150,59 +126,32 @@ const Index = () => {
             />
           )}
 
-          {/* Latest Update */}
-          {nowPlayingData?.results && (
-            <MovieCarousel title="Latest Update" movies={nowPlayingData.results} linkTo="/movies" />
+          {trending?.results && (
+            <MovieCarousel title="🔥 Trending K-Dramas" movies={trending.results} linkTo="/kdrama" />
           )}
-
-          {/* K-Drama Spotlight */}
-          {kdramaData?.results && (
-            <MovieCarousel title="🇰🇷 K-Drama Spotlight" movies={kdramaData.results} linkTo="/kdrama" />
+          {latest?.results && (
+            <MovieCarousel title="🆕 Latest Episodes" movies={latest.results} linkTo="/kdrama" />
           )}
-
-          {/* Trending */}
-          {trendingAllData?.results && (
-            <MovieCarousel title="Trending Now" movies={trendingAllData.results} linkTo="/trending" />
+          {originals?.results && (
+            <MovieCarousel title="⭐ Originals & Exclusives" movies={originals.results} linkTo="/kdrama" />
           )}
-
-          {/* Popular */}
-          {popularData?.results && (
-            <MovieCarousel title="Popular" movies={popularData.results} linkTo="/movies" />
+          {romance?.results && (
+            <MovieCarousel title="💕 Romance" movies={romance.results} linkTo="/kdrama" />
           )}
-
-          {/* Trending TV */}
-          {trendingTVData?.results && (
-            <MovieCarousel title="TV Shows" movies={trendingTVData.results} linkTo="/trending" />
+          {thriller?.results && (
+            <MovieCarousel title="🕵️ Thriller & Mystery" movies={thriller.results} linkTo="/kdrama" />
           )}
-
-          {/* Top Rated */}
-          {topRatedData?.results && (
-            <MovieCarousel title="Top Rated" movies={topRatedData.results} linkTo="/movies" />
+          {comedy?.results && (
+            <MovieCarousel title="😂 Comedy" movies={comedy.results} linkTo="/kdrama" />
           )}
-
-          {/* Action */}
-          {actionData?.results && (
-            <MovieCarousel title="Action" movies={actionData.results} linkTo="/genre/28" />
+          {kmovies?.results && (
+            <MovieCarousel title="🎬 Korean Movies" movies={kmovies.results} linkTo="/kdrama" />
           )}
-
-          {/* Comedy */}
-          {comedyData?.results && (
-            <MovieCarousel title="Comedy" movies={comedyData.results} linkTo="/genre/35" />
+          {variety?.results && (
+            <MovieCarousel title="🎤 Variety & Reality" movies={variety.results} linkTo="/kdrama" />
           )}
-
-          {/* Horror */}
-          {horrorData?.results && (
-            <MovieCarousel title="Horror" movies={horrorData.results} linkTo="/genre/27" />
-          )}
-
-          {/* Anime */}
-          {animeData?.results && (
-            <MovieCarousel title="Anime" movies={animeData.results} linkTo="/genres" />
-          )}
-
-          {/* Coming Soon */}
-          {upcomingData?.results && (
-            <MovieCarousel title="Coming Soon" movies={upcomingData.results} linkTo="/coming-soon" />
+          {topRated?.results && (
+            <MovieCarousel title="🏆 Top Rated" movies={topRated.results} linkTo="/kdrama" />
           )}
         </main>
 
