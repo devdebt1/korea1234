@@ -3,9 +3,27 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter, Routes, Route } from "react-router-dom";
-import Discontinued from "./pages/Discontinued";
+import Index from "./pages/Index";
+import KDrama from "./pages/KDrama";
+import Western from "./pages/Western";
+import LiveTV from "./pages/LiveTV";
+import Genres from "./pages/Genres";
+import GenreDetail from "./pages/GenreDetail";
+import Movies from "./pages/Movies";
+import Trending from "./pages/Trending";
+import ComingSoon from "./pages/ComingSoon";
+import Search from "./pages/Search";
+import MovieDetail from "./pages/MovieDetail";
+import TVDetail from "./pages/TVDetail";
+import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 import Auth from "./pages/Auth";
+import Changelog from "./pages/Changelog";
+import DMCA from "./pages/DMCA";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
+import CookiePolicy from "./pages/CookiePolicy";
+import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
@@ -16,9 +34,28 @@ const App = () => (
       <Sonner />
       <HashRouter>
         <Routes>
-          <Route path="/admin" element={<Admin />} />
+          <Route path="/" element={<Index />} />
+          <Route path="/home" element={<Index />} />
+          <Route path="/kdrama" element={<KDrama />} />
+          <Route path="/western" element={<Western />} />
+          <Route path="/live-tv" element={<LiveTV />} />
+          <Route path="/genres" element={<Genres />} />
+          <Route path="/genre/:id" element={<GenreDetail />} />
+          <Route path="/movies" element={<Movies />} />
+          <Route path="/trending" element={<Trending />} />
+          <Route path="/coming-soon" element={<ComingSoon />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/movie/:id" element={<MovieDetail />} />
+          <Route path="/tv/:id" element={<TVDetail />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/auth" element={<Auth />} />
-          <Route path="*" element={<Discontinued />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/changelog" element={<Changelog />} />
+          <Route path="/dmca" element={<DMCA />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/cookies" element={<CookiePolicy />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </HashRouter>
     </TooltipProvider>

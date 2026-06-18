@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, User, Menu, X, LogOut, Shield, Home, Compass, Film, HelpCircle, Sparkles } from "lucide-react";
+import { Search, User, Menu, X, LogOut, Shield, Compass, Film, Sparkles, Tv, Clapperboard } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
@@ -11,11 +11,11 @@ import { User as SupabaseUser } from "@supabase/supabase-js";
 import { toast } from "sonner";
 
 const navItems = [
-  { label: "Home", href: "/home", icon: Home },
-  { label: "K-Drama", href: "/kdrama", icon: Sparkles },
+  { label: "K-Drama", href: "/", icon: Sparkles },
+  { label: "Western", href: "/western", icon: Clapperboard },
+  { label: "Live TV", href: "/live-tv", icon: Tv },
   { label: "Movies", href: "/movies", icon: Film },
-  { label: "Explore", href: "/genres", icon: Compass },
-  { label: "FAQ", href: "/changelog", icon: HelpCircle },
+  { label: "Genres", href: "/genres", icon: Compass },
 ];
 
 export const Navbar = () => {
