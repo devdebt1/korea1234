@@ -67,22 +67,25 @@ export const MovieCarousel = ({
 
   return (
     <section className={cn("relative group/carousel", className)}>
-      {/* Section header — Kocowa-style */}
-      <div className="flex items-center gap-3 mb-4 px-4 md:px-8 lg:px-12">
-        <span className="h-6 w-1 bg-primary rounded-full" />
-        <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-foreground">
-          {title}
-        </h2>
+      {/* Section header — Kocowa editorial */}
+      <div className="flex items-center justify-between mb-5 px-4 md:px-8 lg:px-16">
+        <div className="flex items-center gap-3">
+          <span className="h-6 w-0.5 bg-primary" />
+          <h2 className="font-display text-xl md:text-2xl font-bold tracking-tight text-foreground">
+            {title}
+          </h2>
+        </div>
         {linkTo && (
           <Link
             to={linkTo}
-            className="ml-auto inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors"
           >
-            View all
-            <ChevronRight className="h-4 w-4" />
+            Explore All
+            <ChevronRight className="h-3 w-3" />
           </Link>
         )}
       </div>
+
 
       <div className="relative">
         {/* Nav arrows */}
@@ -106,7 +109,7 @@ export const MovieCarousel = ({
         {/* Scrollable content */}
         <div
           ref={scrollRef}
-          className="flex gap-3 md:gap-4 overflow-x-auto hide-scrollbar scroll-smooth px-4 md:px-8 lg:px-12 pb-2"
+          className="flex gap-4 md:gap-5 overflow-x-auto hide-scrollbar scroll-smooth px-4 md:px-8 lg:px-16 pb-2"
         >
           {movies.map((movie, index) => (
             <MovieCard

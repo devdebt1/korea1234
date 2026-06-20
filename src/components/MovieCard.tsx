@@ -47,7 +47,7 @@ export const MovieCard = ({
         className={cn("group relative block rounded-lg overflow-hidden", className)}
       >
         {/* Landscape card */}
-        <div className="aspect-video relative overflow-hidden rounded-lg bg-muted">
+        <div className="aspect-video relative overflow-hidden rounded-md border border-foreground/5 bg-neutral-900">
           {!imageLoaded && (
             <div className="absolute inset-0 bg-muted animate-pulse" />
           )}
@@ -57,7 +57,7 @@ export const MovieCard = ({
               src={imageUrl}
               alt={title}
               className={cn(
-                "w-full h-full object-cover transition-transform duration-300 group-hover:scale-105",
+                "w-full h-full object-cover transition-transform duration-700 group-hover:scale-110",
                 imageLoaded ? "opacity-100" : "opacity-0"
               )}
               loading="lazy"
@@ -69,8 +69,15 @@ export const MovieCard = ({
             </div>
           )}
 
-          {/* Hover overlay */}
-          <div className="absolute inset-0 bg-background/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+          {/* Hover gradient + play */}
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center shadow-2xl">
+              <svg className="h-5 w-5 fill-primary-foreground" viewBox="0 0 20 20">
+                <path d="M4.5 3.5a1 1 0 011.5-.866l10 5.5a1 1 0 010 1.732l-10 5.5A1 1 0 014.5 14.5V3.5z" />
+              </svg>
+            </div>
+          </div>
 
           {/* Remove Button */}
           {onRemove && (
@@ -94,11 +101,14 @@ export const MovieCard = ({
           )}
         </div>
 
-        {/* Title below card */}
-        <div className="mt-2 px-0.5">
-          <h3 className="font-medium text-sm line-clamp-1 text-foreground">{title}</h3>
+        {/* Title below */}
+        <div className="mt-3 px-0.5">
+          <h3 className="text-sm font-bold line-clamp-1 text-foreground/90 group-hover:text-primary transition-colors">
+            {title}
+          </h3>
         </div>
       </Link>
     </div>
   );
 };
+
