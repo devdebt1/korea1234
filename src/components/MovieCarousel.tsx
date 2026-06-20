@@ -109,7 +109,7 @@ export const MovieCarousel = ({
         {/* Scrollable content */}
         <div
           ref={scrollRef}
-          className="flex gap-3 md:gap-4 overflow-x-auto hide-scrollbar scroll-smooth px-4 md:px-8 lg:px-12 pb-2"
+          className="flex gap-4 md:gap-5 overflow-x-auto hide-scrollbar scroll-smooth px-4 md:px-8 lg:px-16 pb-2"
         >
           {movies.map((movie, index) => (
             <MovieCard
