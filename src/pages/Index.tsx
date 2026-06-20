@@ -112,7 +112,7 @@ const Index = () => {
 
         {trending?.results && <HeroBanner movies={trending.results} />}
 
-        <main className="py-6 space-y-8">
+        <main className="py-12 space-y-14 -mt-10 relative z-20">
           {cwMovies.length > 0 && (
             <MovieCarousel
               title="Continue Watching"
