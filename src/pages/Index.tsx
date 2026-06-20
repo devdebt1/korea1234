@@ -127,31 +127,31 @@ const Index = () => {
           )}
 
           {trending?.results && (
-            <MovieCarousel title="🔥 Trending K-Dramas" movies={trending.results} linkTo="/kdrama" />
+            <MovieCarousel title="Trending K-Dramas" movies={trending.results} linkTo="/kdrama" />
           )}
           {latest?.results && (
-            <MovieCarousel title="🆕 Latest Episodes" movies={latest.results} linkTo="/kdrama" />
+            <MovieCarousel title="Latest Episodes" movies={latest.results} linkTo="/kdrama" />
           )}
           {originals?.results && (
-            <MovieCarousel title="⭐ Originals & Exclusives" movies={originals.results} linkTo="/kdrama" />
+            <MovieCarousel title="Originals & Exclusives" movies={originals.results} linkTo="/kdrama" />
           )}
           {romance?.results && (
-            <MovieCarousel title="💕 Romance" movies={romance.results} linkTo="/kdrama" />
+            <MovieCarousel title="Romance" movies={romance.results} linkTo="/kdrama" />
           )}
           {thriller?.results && (
-            <MovieCarousel title="🕵️ Thriller & Mystery" movies={thriller.results} linkTo="/kdrama" />
+            <MovieCarousel title="Thriller & Mystery" movies={thriller.results} linkTo="/kdrama" />
           )}
           {comedy?.results && (
-            <MovieCarousel title="😂 Comedy" movies={comedy.results} linkTo="/kdrama" />
+            <MovieCarousel title="Comedy" movies={comedy.results} linkTo="/kdrama" />
           )}
           {kmovies?.results && (
-            <MovieCarousel title="🎬 Korean Movies" movies={kmovies.results} linkTo="/kdrama" />
+            <MovieCarousel title="Korean Movies" movies={kmovies.results} linkTo="/kdrama" />
           )}
           {variety?.results && (
-            <MovieCarousel title="🎤 Variety & Reality" movies={variety.results} linkTo="/kdrama" />
+            <MovieCarousel title="Variety & Reality" movies={variety.results} linkTo="/kdrama" />
           )}
           {topRated?.results && (
-            <MovieCarousel title="🏆 Top Rated" movies={topRated.results} linkTo="/kdrama" />
+            <MovieCarousel title="Top Rated" movies={topRated.results} linkTo="/kdrama" />
           )}
         </main>
 
