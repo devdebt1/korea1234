@@ -49,7 +49,7 @@ const WatchParty = () => {
   const [displayNames, setDisplayNames] = useState<Record<string, string>>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inviteCode = searchParams.get("code");
-  const [selectedServer, setSelectedServer] = useState("vidsrcxyz");
+  const [selectedServer, setSelectedServer] = useState("vidlink");
   const [movieSearch, setMovieSearch] = useState("");
   const [movieSearchOpen, setMovieSearchOpen] = useState(false);
 

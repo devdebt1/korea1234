@@ -29,15 +29,15 @@ export const MovieCard = ({
 
   const backdropUrl = getImageUrl(movie.backdrop_path, "w780");
   const posterUrl = getImageUrl(movie.poster_path, "w500");
-  const imageUrl = backdropUrl || posterUrl;
+  const imageUrl = posterUrl || backdropUrl;
   const title = movie.title || movie.name || "Unknown";
   const isTV = movie.media_type === "tv";
   const detailPath = isTV ? `/tv/${movie.id}` : `/movie/${movie.id}`;
 
   const sizeClasses = {
-    default: "w-[240px] sm:w-[280px] md:w-[300px] lg:w-[320px]",
-    large: "w-[280px] sm:w-[320px] md:w-[360px] lg:w-[400px]",
-    compact: "w-[200px] sm:w-[240px] md:w-[260px]",
+    default: "w-[150px] sm:w-[170px] md:w-[190px] lg:w-[210px]",
+    large: "w-[180px] sm:w-[210px] md:w-[240px] lg:w-[260px]",
+    compact: "w-[132px] sm:w-[150px] md:w-[168px]",
   };
 
   return (
@@ -46,8 +46,8 @@ export const MovieCard = ({
         to={detailPath}
         className={cn("group relative block rounded-lg overflow-hidden", className)}
       >
-        {/* Landscape card */}
-        <div className="aspect-video relative overflow-hidden rounded-md border border-foreground/5 bg-neutral-900">
+        {/* Poster card */}
+        <div className="aspect-[2/3] relative overflow-hidden rounded-md border border-foreground/10 bg-surface-2 shadow-card">
           {!imageLoaded && (
             <div className="absolute inset-0 bg-muted animate-pulse" />
           )}
@@ -57,7 +57,7 @@ export const MovieCard = ({
               src={imageUrl}
               alt={title}
               className={cn(
-                "w-full h-full object-cover transition-transform duration-700 group-hover:scale-110",
+                "w-full h-full object-cover transition-transform duration-700 group-hover:scale-105",
                 imageLoaded ? "opacity-100" : "opacity-0"
               )}
               loading="lazy"
@@ -69,8 +69,13 @@ export const MovieCard = ({
             </div>
           )}
 
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-background/60 to-transparent" />
+          <div className="absolute left-2 top-2 rounded-sm border border-foreground/20 bg-background/60 backdrop-blur px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-foreground/80">
+            {isTV ? "TV" : "Movie"}
+          </div>
+
           {/* Hover gradient + play */}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center shadow-2xl">
               <svg className="h-5 w-5 fill-primary-foreground" viewBox="0 0 20 20">
@@ -99,11 +104,17 @@ export const MovieCard = ({
               />
             </div>
           )}
+
+          <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-background via-background/80 to-transparent translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+            <h3 className="text-sm font-extrabold line-clamp-2 text-foreground">
+              {title}
+            </h3>
+          </div>
         </div>
 
         {/* Title below */}
-        <div className="mt-3 px-0.5">
-          <h3 className="text-sm font-bold line-clamp-1 text-foreground/90 group-hover:text-primary transition-colors">
+        <div className="mt-2 px-0.5">
+          <h3 className="text-sm font-bold line-clamp-2 text-foreground/90 group-hover:text-primary transition-colors leading-tight">
             {title}
           </h3>
         </div>

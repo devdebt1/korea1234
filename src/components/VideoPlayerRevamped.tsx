@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { 
   X, Maximize, Minimize, ShieldCheck, Server, Captions, 
   SkipForward, SkipBack, ChevronDown, Check,
-  Tv, Monitor, Smartphone, Keyboard, AlertTriangle, Sparkles
+  Tv, Monitor, Smartphone, Keyboard, AlertTriangle, RotateCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export const VideoPlayerRevamped = ({
 }: VideoPlayerProps) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedServer, setSelectedServer] = useState("vidsrcxyz");
+  const [selectedServer, setSelectedServer] = useState("vidlink");
   const [popupBlocked, setPopupBlocked] = useState(0);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [serverPanelOpen, setServerPanelOpen] = useState(false);
@@ -55,11 +55,32 @@ export const VideoPlayerRevamped = ({
   const loadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { addToHistory } = useWatchHistory();
   const { enabled: adBlockerEnabled } = useAdBlocker();
-  const { reportFailure, reportSuccess, getAliveServers, isServerDead } = useServerHealth();
+  const { reportFailure, reportSuccess, getAliveServers, isServerDead, resetAll } = useServerHealth();
 
-  const aliveServers = getAliveServers(EMBED_SERVERS);
+  const aliveServers = useMemo(() => getAliveServers(EMBED_SERVERS), [getAliveServers]);
   const currentServer = aliveServers.find(s => s.id === selectedServer) || aliveServers[0];
   const embedUrl = getEmbedUrl(contentId, contentType, season, episode, currentServer.id);
+
+  const switchToNextServer = useCallback((markCurrentDead = false) => {
+    if (markCurrentDead) reportFailure(currentServer.id);
+
+    const currentIndex = EMBED_SERVERS.findIndex((server) => server.id === currentServer.id);
+    const orderedServers = [
+      ...EMBED_SERVERS.slice(currentIndex + 1),
+      ...EMBED_SERVERS.slice(0, Math.max(currentIndex, 0)),
+    ];
+    const nextServer = orderedServers.find((server) => !isServerDead(server.id));
+
+    if (nextServer) {
+      setSelectedServer(nextServer.id);
+    } else {
+      resetAll();
+      setSelectedServer(EMBED_SERVERS[0].id);
+    }
+
+    setIsLoading(true);
+    setPopupBlocked(0);
+  }, [currentServer.id, isServerDead, reportFailure, resetAll]);
 
   useEffect(() => {
     if (isServerDead(selectedServer) && aliveServers.length > 0) {
@@ -80,16 +101,11 @@ export const VideoPlayerRevamped = ({
     if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
     loadTimeoutRef.current = setTimeout(() => {
       if (isLoading) {
-        reportFailure(currentServer.id);
-        const remaining = aliveServers.filter(s => s.id !== currentServer.id);
-        if (remaining.length > 0) {
-          setSelectedServer(remaining[0].id);
-          setIsLoading(true);
-        }
+        switchToNextServer(true);
       }
-    }, 15000);
+    }, 10000);
     return () => { if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current); };
-  }, [currentServer.id, isLoading, aliveServers]);
+  }, [currentServer.id, isLoading, switchToNextServer]);
 
   const resetHideTimer = useCallback(() => {
     setControlsVisible(true);
@@ -196,14 +212,13 @@ export const VideoPlayerRevamped = ({
         }
       }}
     >
-      {/* Holographic Top Header */}
+      {/* Top Header */}
       <div className={cn(
         "absolute top-0 left-0 right-0 z-30 transition-all duration-500",
         controlsVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full pointer-events-none"
       )}>
         <div className="flex items-center justify-between p-3 md:p-4 lg:p-6 bg-gradient-to-b from-black via-black/80 to-transparent">
-          {/* Holographic accent line */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-holo-cyan/50 to-transparent" />
+          <div className="absolute top-0 left-0 right-0 h-px bg-primary/70" />
           
           {/* Left - Title & Protection */}
           <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -211,7 +226,7 @@ export const VideoPlayerRevamped = ({
               variant="ghost" 
               size="icon" 
               onClick={onClose} 
-              className="h-10 w-10 md:h-12 md:w-12 text-white/90 hover:text-white hover:bg-white/10 rounded-xl flex-shrink-0"
+                className="h-10 w-10 md:h-12 md:w-12 text-white/90 hover:text-white hover:bg-white/10 rounded-md flex-shrink-0"
             >
               <X className="h-6 w-6" />
             </Button>
@@ -220,11 +235,11 @@ export const VideoPlayerRevamped = ({
               {subtitle && <p className="text-sm text-white/60 truncate">{subtitle}</p>}
             </div>
             {adBlockerEnabled && (
-              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-holo-cyan/20 to-primary/20 border border-holo-cyan/30 text-holo-cyan text-xs font-medium flex-shrink-0 shadow-neon">
+              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/20 border border-primary/25 text-primary text-xs font-medium flex-shrink-0">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Protected</span>
                 {popupBlocked > 0 && (
-                  <span className="ml-1 px-1.5 py-0.5 bg-holo-cyan/30 rounded-full text-[10px] font-bold">
+                    <span className="ml-1 px-1.5 py-0.5 bg-primary/25 rounded-full text-[10px] font-bold">
                     {popupBlocked}
                   </span>
                 )}
@@ -238,7 +253,7 @@ export const VideoPlayerRevamped = ({
               <SheetTrigger asChild>
                 <Button 
                   variant="outline" 
-                  className="h-10 md:h-11 px-3 md:px-4 gap-2 bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white hover:border-primary/50 rounded-xl transition-all"
+                  className="h-10 md:h-11 px-3 md:px-4 gap-2 bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white hover:border-primary/50 rounded-md transition-all"
                 >
                   <Server className="h-4 w-4" />
                   <span className="hidden sm:inline text-sm">{currentServer.name}</span>
@@ -246,10 +261,10 @@ export const VideoPlayerRevamped = ({
                   <ChevronDown className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="h-[70vh] md:h-[60vh] rounded-t-3xl glass-strong border-t-2 border-primary/30">
+              <SheetContent side="bottom" className="h-[70vh] md:h-[60vh] rounded-t-lg glass-strong border-t border-primary/30">
                 <SheetHeader className="pb-4 border-b border-border/30">
                   <SheetTitle className="text-xl font-bold flex items-center gap-2 font-display">
-                    <div className="p-2 rounded-xl bg-gradient-to-br from-primary to-holo-indigo">
+                    <div className="p-2 rounded-md bg-primary">
                       <Server className="h-5 w-5 text-primary-foreground" />
                     </div>
                     Select Server
@@ -265,12 +280,12 @@ export const VideoPlayerRevamped = ({
                           onClick={() => !dead && handleServerChange(server.id)}
                           disabled={dead}
                           className={cn(
-                            "relative p-4 rounded-2xl border-2 transition-all duration-300 text-left overflow-hidden group",
+                            "relative p-4 rounded-md border transition-all duration-300 text-left overflow-hidden group",
                             dead
                               ? "border-destructive/30 bg-destructive/5 opacity-50 cursor-not-allowed"
-                              : "hover:scale-[1.02] hover:shadow-hover",
+                              : "hover:scale-[1.01] hover:shadow-hover",
                             !dead && selectedServer === server.id
-                              ? "border-primary bg-gradient-to-br from-primary/10 to-holo-indigo/10 shadow-neon"
+                              ? "border-primary bg-primary/10"
                               : !dead && "border-border/30 bg-surface-1/50 hover:border-primary/50"
                           )}
                         >
@@ -289,7 +304,7 @@ export const VideoPlayerRevamped = ({
                                     Unavailable
                                   </span>
                                 ) : server.hasSubtitles && (
-                                  <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-holo-cyan/20 text-holo-cyan border border-holo-cyan/30">
+                                  <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/25">
                                     <Captions className="h-3 w-3" />
                                     Subtitles
                                   </span>
@@ -297,7 +312,7 @@ export const VideoPlayerRevamped = ({
                               </div>
                             </div>
                             {!dead && selectedServer === server.id && (
-                              <div className="h-6 w-6 rounded-full bg-gradient-to-r from-primary to-holo-cyan flex items-center justify-center shadow-neon">
+                              <div className="h-6 w-6 rounded-full bg-primary flex items-center justify-center">
                                 <Check className="h-4 w-4 text-primary-foreground" />
                               </div>
                             )}
@@ -321,8 +336,18 @@ export const VideoPlayerRevamped = ({
             <Button
               variant="ghost"
               size="icon"
+              onClick={() => switchToNextServer(true)}
+              className="h-10 w-10 md:h-11 md:w-11 text-white/80 hover:text-white hover:bg-white/10 rounded-md"
+              title="Try next server"
+            >
+              <RotateCw className="h-5 w-5" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setShowShortcuts(true)}
-              className="hidden md:flex h-10 w-10 md:h-11 md:w-11 text-white/80 hover:text-white hover:bg-white/10 rounded-xl"
+              className="hidden md:flex h-10 w-10 md:h-11 md:w-11 text-white/80 hover:text-white hover:bg-white/10 rounded-md"
               title="Keyboard shortcuts (?)"
             >
               <Keyboard className="h-5 w-5" />
@@ -332,7 +357,7 @@ export const VideoPlayerRevamped = ({
               variant="ghost" 
               size="icon" 
               onClick={toggleFullscreen} 
-              className="h-10 w-10 md:h-11 md:w-11 text-white/80 hover:text-white hover:bg-white/10 rounded-xl"
+              className="h-10 w-10 md:h-11 md:w-11 text-white/80 hover:text-white hover:bg-white/10 rounded-md"
             >
               {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
             </Button>
@@ -353,10 +378,20 @@ export const VideoPlayerRevamped = ({
           <div className="absolute inset-0 flex items-center justify-center bg-black z-10">
             <div className="flex flex-col items-center gap-4">
               <div className="relative">
-                <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-primary via-holo-cyan to-holo-magenta blur-xl opacity-50 animate-spin-slow" />
-                <div className="relative animate-spin rounded-full h-14 w-14 border-4 border-primary/30 border-t-primary" />
+                <div className="absolute -inset-4 rounded-full bg-primary/20 blur-xl" />
+                <div className="relative animate-spin rounded-full h-14 w-14 border-4 border-primary/20 border-t-primary" />
               </div>
-              <p className="text-white/60 text-sm font-medium">Loading {currentServer.name}...</p>
+              <div className="text-center space-y-3">
+                <p className="text-white/60 text-sm font-medium">Loading {currentServer.name}...</p>
+                <button
+                  type="button"
+                  onClick={() => switchToNextServer(true)}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white/75 hover:border-primary/60 hover:text-primary transition-colors"
+                >
+                  <RotateCw className="h-3.5 w-3.5" />
+                  Try next server
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -372,6 +407,7 @@ export const VideoPlayerRevamped = ({
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
           referrerPolicy="no-referrer"
           onLoad={() => { setIsLoading(false); reportSuccess(currentServer.id); }}
+          onError={() => switchToNextServer(true)}
           sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups"
           style={{ border: 'none' }}
         />
