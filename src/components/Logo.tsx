@@ -14,9 +14,9 @@ export const Logo = ({ className = "", showText = true, size = "md" }: LogoProps
   };
 
   return (
-    <span className={cn("font-bold tracking-wide select-none", sizeClasses[size], className)}>
-      <span className="text-primary">Hallyu</span>
-      <span className="text-muted-foreground">+</span>
+    <span className={cn("font-display font-black tracking-tight select-none uppercase", sizeClasses[size], className)}>
+      <span className="text-foreground">Hallyu</span>
+      <span className="text-primary">+</span>
     </span>
   );
 };

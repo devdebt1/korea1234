@@ -78,25 +78,25 @@ export const Navbar = () => {
 
   return (
     <>
-      <nav className="sticky top-0 z-50 w-full bg-surface-1 border-b border-border/50">
-        <div className="w-full px-4 md:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-12">
+      <nav className="fixed top-0 z-50 w-full border-b border-foreground/10 bg-background/55 backdrop-blur-xl">
+        <div className="w-full px-4 md:px-8 lg:px-12">
+          <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link to={user ? "/home" : "/"} className="flex-shrink-0">
               <Logo size="sm" />
             </Link>
 
             {/* Desktop nav links */}
-            <div className="hidden md:flex items-center gap-0.5">
+            <div className="hidden md:flex items-center gap-1.5 rounded-full border border-foreground/10 bg-foreground/5 px-1.5 py-1">
               {navItems.map((item) => (
                 <Link
                   key={item.label}
                   to={item.href}
                   className={cn(
-                    "flex items-center gap-1.5 px-3 py-1.5 rounded text-sm transition-colors",
+                    "flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold transition-colors",
                     isActive(item.href)
-                      ? "text-primary bg-primary/10"
-                      : "text-muted-foreground hover:text-foreground"
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground hover:bg-foreground/10"
                   )}
                 >
                   <item.icon className="h-4 w-4" />
@@ -106,14 +106,14 @@ export const Navbar = () => {
             </div>
 
             {/* Right side */}
-            <div className="flex items-center gap-0.5">
+            <div className="flex items-center gap-1.5">
               {/* Theme */}
               <ThemeToggle />
 
               {/* Search */}
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-sm text-muted-foreground hover:text-foreground transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-foreground/10 transition-colors"
               >
                 <Search className="h-4 w-4" />
                 <span className="hidden md:inline">Search</span>
@@ -140,7 +140,7 @@ export const Navbar = () => {
                   </Button>
                 </div>
               ) : (
-                <Link to="/" className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-sm text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/" className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-foreground text-background text-sm font-bold hover:bg-foreground/90 transition-colors">
                   <User className="h-4 w-4" />
                   <span className="hidden md:inline">Sign in</span>
                 </Link>
@@ -148,7 +148,7 @@ export const Navbar = () => {
 
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-1.5 text-muted-foreground hover:text-foreground"
+                className="md:hidden p-2 text-muted-foreground hover:text-foreground"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
@@ -158,7 +158,7 @@ export const Navbar = () => {
 
         {/* Search bar */}
         {searchOpen && (
-          <div className="border-t border-border/50 bg-surface-1 px-4 md:px-6 py-2.5">
+          <div className="border-t border-foreground/10 bg-background/90 px-4 md:px-6 py-3 backdrop-blur-xl">
             <form onSubmit={handleSearch} className="flex items-center gap-2 max-w-lg mx-auto">
               <Search className="h-4 w-4 text-muted-foreground flex-shrink-0" />
               <input
@@ -181,7 +181,7 @@ export const Navbar = () => {
       {mobileMenuOpen && (
         <>
           <div className="fixed inset-0 z-[55] bg-background/60 md:hidden" onClick={() => setMobileMenuOpen(false)} />
-          <div className="fixed top-12 right-0 bottom-0 z-[56] w-[70%] max-w-xs bg-surface-1 border-l border-border/50 md:hidden overflow-y-auto">
+          <div className="fixed top-16 right-0 bottom-0 z-[56] w-[70%] max-w-xs bg-background/95 backdrop-blur-xl border-l border-foreground/10 md:hidden overflow-y-auto">
             <div className="p-3 flex flex-col gap-0.5">
               {navItems.map((item) => (
                 <Link
@@ -189,7 +189,7 @@ export const Navbar = () => {
                   to={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded text-sm transition-colors",
+                    "flex items-center gap-3 px-3 py-2.5 rounded-full text-sm font-semibold transition-colors",
                     isActive(item.href) ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"
                   )}
                 >

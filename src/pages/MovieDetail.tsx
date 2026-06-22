@@ -165,18 +165,29 @@ const MovieDetail = () => {
           </div>
         )}
 
-        <main className="container mx-auto px-4 md:px-8 lg:px-12 pt-24 pb-16">
+        <main className="relative pb-16">
+          <section className="relative min-h-[82vh] overflow-hidden pt-24">
+            <div className="absolute inset-0">
+              <img
+                src={getImageUrl(movie.backdrop_path || movie.poster_path, "original")}
+                alt={movie.title}
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/20" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/25 to-background/30" />
+            </div>
+
+            <div className="relative container mx-auto px-4 md:px-8 lg:px-12 pt-4 pb-16 min-h-[82vh] flex flex-col justify-center">
           <Link
             to="/home"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
+                className="mb-8 inline-flex w-fit items-center gap-1.5 rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm font-semibold text-muted-foreground backdrop-blur hover:text-foreground transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
             Back
           </Link>
 
-          {/* Top: poster + info */}
-          <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] lg:grid-cols-[260px_1fr] gap-6 md:gap-8">
-            <div className="rounded-lg overflow-hidden bg-card/50 border border-border/30 max-w-[260px] mx-auto md:mx-0">
+              <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] lg:grid-cols-[300px_1fr] gap-8 md:gap-10 items-center">
+                <div className="rounded-md overflow-hidden bg-card/50 border border-foreground/10 max-w-[300px] mx-auto md:mx-0 shadow-hover">
               {movie.poster_path ? (
                 <img
                   src={getImageUrl(movie.poster_path, "w500")}
@@ -190,7 +201,7 @@ const MovieDetail = () => {
               )}
             </div>
 
-            <div className="space-y-4">
+                <div className="space-y-5 max-w-3xl">
               <div className="flex items-center gap-2 flex-wrap">
                 {isAdult && (
                   <Badge variant="destructive" className="gap-1">
@@ -208,7 +219,7 @@ const MovieDetail = () => {
                 )}
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+                  <h1 className="font-display text-5xl md:text-7xl font-black tracking-tight leading-[0.95]">
                 {movie.title}
               </h1>
 
@@ -226,7 +237,7 @@ const MovieDetail = () => {
                 ))}
               </div>
 
-              <p className="text-sm md:text-base text-foreground/80 leading-relaxed">
+                  <p className="text-base md:text-lg text-foreground/80 leading-relaxed max-w-2xl">
                 {movie.overview}
               </p>
 
@@ -242,13 +253,13 @@ const MovieDetail = () => {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                <Button onClick={handlePlay} size="lg" className="gap-2">
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <Button onClick={handlePlay} size="lg" className="gap-2 rounded-full px-8 font-extrabold">
                   <Play className="h-4 w-4 fill-current" />
                   {progressPercent > 0 ? "Continue" : "Play"}
                 </Button>
                 {trailer && (
-                  <Button variant="outline" size="lg" onClick={() => setShowTrailer(true)} className="gap-2 border-border/30">
+                      <Button variant="outline" size="lg" onClick={() => setShowTrailer(true)} className="gap-2 rounded-full border-foreground/20 bg-foreground/5 backdrop-blur">
                     <Film className="h-4 w-4" />
                     Trailer
                   </Button>
@@ -259,10 +270,10 @@ const MovieDetail = () => {
                     contentType="movie"
                     size="lg"
                     variant="outline"
-                    className="border-border/30"
+                        className="rounded-full border-foreground/20 bg-foreground/5 backdrop-blur"
                   />
                 )}
-                <Button variant="outline" size="lg" onClick={handleShare} className="border-border/30">
+                    <Button variant="outline" size="lg" onClick={handleShare} className="rounded-full border-foreground/20 bg-foreground/5 backdrop-blur">
                   <Share2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -274,12 +285,14 @@ const MovieDetail = () => {
               )}
             </div>
           </div>
+            </div>
+          </section>
 
           {/* Cast */}
           {cast.length > 0 && (
-            <section className="mt-10">
-              <h2 className="text-lg font-semibold mb-4">Cast</h2>
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+            <section className="container mx-auto px-4 md:px-8 lg:px-12 mt-2">
+              <h2 className="font-display text-2xl font-black mb-5">Cast</h2>
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
                 {cast.map((p) => (
                   <div key={p.id} className="text-center">
                     <div className="aspect-square rounded-full overflow-hidden bg-card/50 border border-border/30 mb-2">
@@ -302,8 +315,8 @@ const MovieDetail = () => {
           )}
 
           {/* Reviews */}
-          <section className="mt-10 space-y-6">
-            <h2 className="text-lg font-semibold">Reviews</h2>
+          <section className="container mx-auto px-4 md:px-8 lg:px-12 mt-12 space-y-6">
+            <h2 className="font-display text-2xl font-black">Reviews</h2>
             <TMDBReviews contentId={movieId} contentType="movie" />
             <div className="border-t border-border/30 pt-6">
               <ReviewSection
@@ -315,7 +328,7 @@ const MovieDetail = () => {
           </section>
 
           {/* Comments */}
-          <section className="mt-10">
+          <section className="container mx-auto px-4 md:px-8 lg:px-12 mt-10">
             <CommentsSection contentId={movieId} contentType="movie" />
           </section>
 

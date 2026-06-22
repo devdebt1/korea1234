@@ -67,18 +67,17 @@ export const MovieCarousel = ({
 
   return (
     <section className={cn("relative group/carousel", className)}>
-      {/* Section header — Kocowa editorial */}
-      <div className="flex items-center justify-between mb-5 px-4 md:px-8 lg:px-16">
-        <div className="flex items-center gap-3">
-          <span className="h-6 w-0.5 bg-primary" />
-          <h2 className="font-display text-xl md:text-2xl font-bold tracking-tight text-foreground">
+      <div className="flex items-end justify-between mb-5 px-5 md:px-10 lg:px-16">
+        <div>
+          <span className="mb-2 block h-1 w-9 rounded-full bg-primary" />
+          <h2 className="font-display text-xl md:text-3xl font-black tracking-tight text-foreground">
             {title}
           </h2>
         </div>
         {linkTo && (
           <Link
             to={linkTo}
-            className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors"
           >
             Explore All
             <ChevronRight className="h-3 w-3" />
@@ -92,7 +91,7 @@ export const MovieCarousel = ({
         {canScrollLeft && (
           <button
             onClick={() => scroll("left")}
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-card/80 hover:bg-card flex items-center justify-center border border-border/50 transition-colors"
+            className="absolute left-2 top-[42%] -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-background/80 hover:bg-background flex items-center justify-center border border-foreground/10 backdrop-blur transition-colors"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -100,7 +99,7 @@ export const MovieCarousel = ({
         {canScrollRight && (
           <button
             onClick={() => scroll("right")}
-            className="absolute right-1 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-card/80 hover:bg-card flex items-center justify-center border border-border/50 transition-colors"
+            className="absolute right-2 top-[42%] -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-background/80 hover:bg-background flex items-center justify-center border border-foreground/10 backdrop-blur transition-colors"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -109,7 +108,7 @@ export const MovieCarousel = ({
         {/* Scrollable content */}
         <div
           ref={scrollRef}
-          className="flex gap-4 md:gap-5 overflow-x-auto hide-scrollbar scroll-smooth px-4 md:px-8 lg:px-16 pb-2"
+          className="flex gap-3 md:gap-4 overflow-x-auto hide-scrollbar scroll-smooth px-5 md:px-10 lg:px-16 pb-3"
         >
           {movies.map((movie, index) => (
             <MovieCard

@@ -155,13 +155,12 @@ export interface EmbedServer {
 }
 
 export const EMBED_SERVERS: EmbedServer[] = [
-  { id: "vidsrcxyz", name: "Server 1 (VidSrc.xyz)", hasSubtitles: true },
-  { id: "2embed", name: "Server 2 (2Embed)", hasSubtitles: true },
-  { id: "vidsrc", name: "Server 3 (VidSrc)", hasSubtitles: true },
-  { id: "vidsrcpro", name: "Server 4 (VidSrc Pro)", hasSubtitles: true },
-  { id: "embedsu", name: "Server 5 (Embed.su)", hasSubtitles: false },
-  { id: "autoembed", name: "Server 6 (AutoEmbed)", hasSubtitles: true },
-  { id: "multiembed", name: "Server 7 (MultiEmbed)", hasSubtitles: true },
+  { id: "vidlink", name: "Server 1 (VidLink)", hasSubtitles: true },
+  { id: "vidfast", name: "Server 2 (VidFast)", hasSubtitles: true },
+  { id: "vidsrcme", name: "Server 3 (VidSrc.me)", hasSubtitles: true },
+  { id: "vidsrcto", name: "Server 4 (VidSrc.to)", hasSubtitles: true },
+  { id: "2embed", name: "Server 5 (2Embed)", hasSubtitles: true },
+  { id: "111movies", name: "Server 6 (111Movies)", hasSubtitles: true },
 ];
 
 export const getEmbedUrl = (
@@ -169,42 +168,37 @@ export const getEmbedUrl = (
   type: "movie" | "tv" = "movie", 
   season?: number, 
   episode?: number,
-  serverId: string = "vidsrcxyz"
+  serverId: string = "vidlink"
 ): string => {
   const s = season ?? 1;
   const e = episode ?? 1;
   
   switch (serverId) {
-    case "vidsrcxyz":
-      return type === "tv" 
-        ? `https://vidsrc.xyz/embed/tv/${id}/${s}-${e}`
-        : `https://vidsrc.xyz/embed/movie/${id}`;
-    
-    case "vidsrc":
-      return type === "tv" 
-        ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.cc/v2/embed/movie/${id}`;
-    
-    case "vidsrcpro":
+    case "vidlink":
       return type === "tv"
-        ? `https://vidsrc.pro/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.pro/embed/movie/${id}`;
-    
-    case "embedsu":
+        ? `https://vidlink.pro/tv/${id}/${s}/${e}`
+        : `https://vidlink.pro/movie/${id}`;
+
+    case "vidfast":
       return type === "tv"
-        ? `https://embed.su/embed/tv/${id}/${s}/${e}`
-        : `https://embed.su/embed/movie/${id}`;
-    
-    case "autoembed":
+        ? `https://vidfast.pro/tv/${id}/${s}/${e}`
+        : `https://vidfast.pro/movie/${id}`;
+
+    case "vidsrcme":
       return type === "tv"
-        ? `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`
-        : `https://player.autoembed.cc/embed/movie/${id}`;
-    
-    case "multiembed":
+        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}`
+        : `https://vidsrc.me/embed/movie?tmdb=${id}`;
+
+    case "vidsrcto":
       return type === "tv"
-        ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`
-        : `https://multiembed.mov/?video_id=${id}&tmdb=1`;
-    
+        ? `https://vidsrc.to/embed/tv/${id}/${s}/${e}`
+        : `https://vidsrc.to/embed/movie/${id}`;
+
+    case "111movies":
+      return type === "tv"
+        ? `https://111movies.net/tv/${id}/${s}/${e}`
+        : `https://111movies.net/movie/${id}`;
+
     case "2embed":
     default:
       return type === "tv"
