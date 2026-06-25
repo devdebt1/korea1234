@@ -13,9 +13,11 @@ Deno.serve(async (req) => {
 
   try {
     // Get client IP from headers
-    const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    // Prioritize Cloudflare's tamper-proof header; fall back to the last (infra-appended)
+    // entry of x-forwarded-for to avoid attacker-controlled spoofing of the first value.
+    const clientIP = req.headers.get('cf-connecting-ip') ||
                      req.headers.get('x-real-ip') ||
-                     req.headers.get('cf-connecting-ip') ||
+                     req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ||
                      'unknown'
 
     console.log('Checking IP ban status for:', clientIP)

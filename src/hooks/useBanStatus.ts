@@ -47,10 +47,9 @@ export const useBanStatus = () => {
         return;
       }
 
-      const { data: ban, error } = await supabase
-        .from('user_bans')
+      const { data: banRaw, error } = await (supabase as any)
+        .from('my_ban_status')
         .select('*')
-        .eq('user_id', user.id)
         .order('banned_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -61,13 +60,14 @@ export const useBanStatus = () => {
         return;
       }
 
+      const ban = banRaw as { reason: string | null; expires_at: string | null; is_permanent: boolean | null } | null;
+
       if (ban) {
-        // Check if ban is still active
         const isExpired = ban.expires_at && new Date(ban.expires_at) < new Date();
         const isActive = !isExpired || ban.is_permanent;
 
         setBanStatus({
-          isBanned: isActive,
+          isBanned: !!isActive,
           reason: ban.reason,
           expiresAt: ban.expires_at,
           isPermanent: ban.is_permanent || false,
