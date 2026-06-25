@@ -351,7 +351,7 @@ const Admin = () => {
     onError: (err: any) => toast.error(err.message),
   });
 
-  const isDev = currentUserEmail === "kjento.mertens@gmail.com";
+  
 
   const { data: userIPs = [] } = useQuery({
     queryKey: ["dev-user-ips"],
