@@ -80,6 +80,38 @@ export type Database = {
         }
         Relationships: []
       }
+      comment_reactions: {
+        Row: {
+          comment_id: string
+          created_at: string
+          emoji: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          comment_id: string
+          created_at?: string
+          emoji: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          emoji?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comment_reactions_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           comment_text: string
@@ -157,6 +189,42 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string | null
+        }
+        Relationships: []
+      }
+      daily_quests: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          description: string | null
+          goal: number
+          icon: string | null
+          id: string
+          title: string
+          xp_reward: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          description?: string | null
+          goal?: number
+          icon?: string | null
+          id?: string
+          title: string
+          xp_reward?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          description?: string | null
+          goal?: number
+          icon?: string | null
+          id?: string
+          title?: string
+          xp_reward?: number
         }
         Relationships: []
       }
@@ -396,7 +464,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          accent_color: string | null
           avatar_url: string | null
+          banner_url: string | null
           bio: string | null
           created_at: string
           discord_user_id: string | null
@@ -407,7 +477,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          accent_color?: string | null
           avatar_url?: string | null
+          banner_url?: string | null
           bio?: string | null
           created_at?: string
           discord_user_id?: string | null
@@ -418,7 +490,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          accent_color?: string | null
           avatar_url?: string | null
+          banner_url?: string | null
           bio?: string | null
           created_at?: string
           discord_user_id?: string | null
@@ -627,6 +701,39 @@ export type Database = {
           ip_address?: string | null
           is_permanent?: boolean | null
           reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_daily_quests: {
+        Row: {
+          completed: boolean
+          goal: number
+          id: string
+          progress: number
+          quest_code: string
+          quest_date: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          goal?: number
+          id?: string
+          progress?: number
+          quest_code: string
+          quest_date?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          goal?: number
+          id?: string
+          progress?: number
+          quest_code?: string
+          quest_date?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -922,6 +1029,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      watch_progress: {
+        Row: {
+          duration_seconds: number
+          episode: number | null
+          id: string
+          media_type: string
+          poster_path: string | null
+          progress_seconds: number
+          season: number | null
+          title: string | null
+          tmdb_id: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          duration_seconds?: number
+          episode?: number | null
+          id?: string
+          media_type: string
+          poster_path?: string | null
+          progress_seconds?: number
+          season?: number | null
+          title?: string | null
+          tmdb_id: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          duration_seconds?: number
+          episode?: number | null
+          id?: string
+          media_type?: string
+          poster_path?: string | null
+          progress_seconds?: number
+          season?: number | null
+          title?: string | null
+          tmdb_id?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       watchlists: {
         Row: {
