@@ -250,8 +250,8 @@ const Profile = () => {
                 <WatchStatsDashboard userId={userId || undefined} />
               </section>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <section>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <section className="lg:col-span-2">
                   <SectionHeader icon={<Clock className="h-4 w-4" />} title="Recent Activity" />
                   <div className="max-h-[400px] overflow-y-auto pr-1 rounded-xl border border-border/30 bg-card/30 p-4">
                     <ActivityFeed />
@@ -259,12 +259,17 @@ const Profile = () => {
                 </section>
 
                 <section>
-                  <SectionHeader icon={<ChevronRight className="h-4 w-4" />} title="Your Taste" />
-                  <div className="rounded-xl border border-border/30 bg-card/30 p-4">
-                    <GenreTasteProfile />
-                  </div>
+                  <SectionHeader icon={<Sparkles className="h-4 w-4" />} title="Daily Quests" />
+                  <DailyQuestsPanel />
                 </section>
               </div>
+
+              <section>
+                <SectionHeader icon={<ChevronRight className="h-4 w-4" />} title="Your Taste" />
+                <div className="rounded-xl border border-border/30 bg-card/30 p-4">
+                  <GenreTasteProfile />
+                </div>
+              </section>
 
               <section>
                 <SectionHeader icon={<Trophy className="h-4 w-4" />} title="Achievements" />
