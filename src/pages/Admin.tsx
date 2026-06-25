@@ -49,15 +49,16 @@ const Admin = () => {
     const checkAdmin = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) { navigate("/auth"); return; }
-      setCurrentUserEmail(session.user.email || "");
-      const { data } = await supabase
+      const { data: roles } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", session.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (!data) { navigate("/home"); toast.error("Access denied"); return; }
+        .eq("user_id", session.user.id);
+      const roleList = (roles || []).map((r: any) => r.role);
+      if (!roleList.includes("admin") && !roleList.includes("super_admin")) {
+        navigate("/home"); toast.error("Access denied"); return;
+      }
       setIsAdmin(true);
+      setIsDev(roleList.includes("super_admin"));
       setLoading(false);
     };
     checkAdmin();
