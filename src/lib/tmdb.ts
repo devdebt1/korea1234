@@ -155,56 +155,24 @@ export interface EmbedServer {
 }
 
 export const EMBED_SERVERS: EmbedServer[] = [
-  { id: "vidlink", name: "Server 1 (VidLink)", hasSubtitles: true },
-  { id: "vidfast", name: "Server 2 (VidFast)", hasSubtitles: true },
-  { id: "vidsrcme", name: "Server 3 (VidSrc.me)", hasSubtitles: true },
-  { id: "vidsrcto", name: "Server 4 (VidSrc.to)", hasSubtitles: true },
-  { id: "2embed", name: "Server 5 (2Embed)", hasSubtitles: true },
-  { id: "111movies", name: "Server 6 (111Movies)", hasSubtitles: true },
+  { id: "vidlink", name: "VidLink (HD)", hasSubtitles: true },
 ];
 
+// VidLink theme params keep the embedded player on-brand with the site.
+const VIDLINK_PARAMS = "primaryColor=ec4899&secondaryColor=f9a8d4&iconColor=ffffff&title=true&poster=true&autoplay=false";
+
 export const getEmbedUrl = (
-  id: number, 
-  type: "movie" | "tv" = "movie", 
-  season?: number, 
+  id: number,
+  type: "movie" | "tv" = "movie",
+  season?: number,
   episode?: number,
-  serverId: string = "vidlink"
+  _serverId: string = "vidlink"
 ): string => {
   const s = season ?? 1;
   const e = episode ?? 1;
-  
-  switch (serverId) {
-    case "vidlink":
-      return type === "tv"
-        ? `https://vidlink.pro/tv/${id}/${s}/${e}`
-        : `https://vidlink.pro/movie/${id}`;
-
-    case "vidfast":
-      return type === "tv"
-        ? `https://vidfast.pro/tv/${id}/${s}/${e}`
-        : `https://vidfast.pro/movie/${id}`;
-
-    case "vidsrcme":
-      return type === "tv"
-        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}`
-        : `https://vidsrc.me/embed/movie?tmdb=${id}`;
-
-    case "vidsrcto":
-      return type === "tv"
-        ? `https://vidsrc.to/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.to/embed/movie/${id}`;
-
-    case "111movies":
-      return type === "tv"
-        ? `https://111movies.net/tv/${id}/${s}/${e}`
-        : `https://111movies.net/movie/${id}`;
-
-    case "2embed":
-    default:
-      return type === "tv"
-        ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`
-        : `https://www.2embed.cc/embed/${id}`;
-  }
+  return type === "tv"
+    ? `https://vidlink.pro/tv/${id}/${s}/${e}?${VIDLINK_PARAMS}`
+    : `https://vidlink.pro/movie/${id}?${VIDLINK_PARAMS}`;
 };
 
 export const fetchPopularMovies = async (page = 1): Promise<MoviesResponse> => {

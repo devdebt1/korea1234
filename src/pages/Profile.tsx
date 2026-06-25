@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   User, Clock, Bookmark, Trash2, Play, Settings, Loader2,
   Film, Tv, Star, Grid3X3, LayoutList, Users,
-  Trophy, Activity, ChevronRight,
+  Trophy, Activity, ChevronRight, Sparkles,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -20,6 +20,7 @@ import { SharedWatchlists } from "@/components/social/SharedWatchlists";
 import { WatchStatsDashboard } from "@/components/profile/WatchStatsDashboard";
 import { ActivityFeed } from "@/components/profile/ActivityFeed";
 import { AchievementsBadges } from "@/components/profile/AchievementsBadges";
+import { DailyQuestsPanel } from "@/components/profile/DailyQuestsPanel";
 import { GenreTasteProfile } from "@/components/profile/GenreTasteProfile";
 import { getContinueWatching, removeWatchProgress, WatchProgress } from "@/lib/watchHistory";
 import { getImageUrl, fetchMovieDetails, fetchTVDetails } from "@/lib/tmdb";
@@ -250,8 +251,8 @@ const Profile = () => {
                 <WatchStatsDashboard userId={userId || undefined} />
               </section>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <section>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <section className="lg:col-span-2">
                   <SectionHeader icon={<Clock className="h-4 w-4" />} title="Recent Activity" />
                   <div className="max-h-[400px] overflow-y-auto pr-1 rounded-xl border border-border/30 bg-card/30 p-4">
                     <ActivityFeed />
@@ -259,12 +260,17 @@ const Profile = () => {
                 </section>
 
                 <section>
-                  <SectionHeader icon={<ChevronRight className="h-4 w-4" />} title="Your Taste" />
-                  <div className="rounded-xl border border-border/30 bg-card/30 p-4">
-                    <GenreTasteProfile />
-                  </div>
+                  <SectionHeader icon={<Sparkles className="h-4 w-4" />} title="Daily Quests" />
+                  <DailyQuestsPanel />
                 </section>
               </div>
+
+              <section>
+                <SectionHeader icon={<ChevronRight className="h-4 w-4" />} title="Your Taste" />
+                <div className="rounded-xl border border-border/30 bg-card/30 p-4">
+                  <GenreTasteProfile />
+                </div>
+              </section>
 
               <section>
                 <SectionHeader icon={<Trophy className="h-4 w-4" />} title="Achievements" />
