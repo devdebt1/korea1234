@@ -1,111 +1,70 @@
-## Goal
 
-Replace the current Le Mans Discontinued page and bring the full app back online as a K-Drama streaming hub inspired by **kisskh.do** (dark, content-dense, landscape cards, server switchers in the player) crossed with **Kocowa+** (clean modern editorial feel, soft accent color, premium-looking rows). Add a separate **Western** section for movies/TV that aren't featured on the front page, and a **Live TV** tab with mixed international channels.
+## 1. Streaming reliability
 
-## Routing changes (`src/App.tsx`)
+**Movies & episodes — VidLink.pro only**
+- Rewrite `src/lib/videoSources.ts` so the provider list is just VidLink, with proper URL builders:
+  - Movie: `https://vidlink.pro/movie/{tmdbId}`
+  - Episode: `https://vidlink.pro/tv/{tmdbId}/{season}/{episode}`
+  - Pass theming params (`primaryColor`, `iconColor`, `autoplay=false`) for brand match.
+- Remove dead providers (VidFast, VidSrc.me/.to, 2embed) from the picker. Keep a single "Open in new tab" fallback link.
+- Wire the 10s auto-fallback hook to surface a friendly "Stream unavailable" card with retry instead of cycling broken hosts.
 
-Wire the existing pages back in and drop the catch-all to `Discontinued`:
+**Live TV — dlhd.pk**
+- Replace the current Le Mans-style hardcoded list in `src/pages/LiveTV.tsx` with a curated dlhd.pk channel catalog grouped by region (Korean, English/US, Dutch, Sports, News, Movies).
+- Embed pattern: `https://dlhd.pk/stream/stream-{id}.php` inside a sandboxed iframe with referrer policy + "Open in new tab" fallback per channel.
+- Channel definitions live in `src/data/dlhdChannels.ts` (id, name, logo, category, language) so they're easy to extend.
 
-```
-/              -> Index (K-Drama home)
-/kdrama        -> KDrama
-/western       -> NEW: Western movies & TV (general TMDB)
-/live-tv       -> NEW: Mixed live TV channels
-/genres        -> Genres
-/genre/:id     -> GenreDetail
-/movies        -> Movies
-/trending      -> Trending
-/coming-soon   -> ComingSoon
-/search        -> Search
-/movie/:id     -> MovieDetail
-/tv/:id        -> TVDetail
-/profile, /auth, /admin, legal pages, etc. (re-enable existing routes)
-*              -> NotFound
-```
+## 2. Profile redesign (`/profile`)
 
-`Discontinued.tsx` is deleted. `AuthGuard` / `BanCheckWrapper` are re-enabled the way they were before the Le Mans takeover.
+New `src/pages/Profile.tsx` built from focused sections, each a component under `src/components/profile/`:
 
-## Front page (`/` — K-Drama focused)
+- **Customization header** — avatar upload (existing `avatars` bucket), banner image, bio, display name, accent color picker stored on `profiles`.
+- **Stats dashboard** — watch time, titles completed, episodes watched, top genres, current streak, favorite actor. Pulled from `user_statistics` + aggregated from `user_favorites`/continue-watching.
+- **Level & XP** — animated XP bar, current level, next-level threshold, recent XP gains, daily quest progress.
+- **Achievements grid** — locked/unlocked states with unlock dates and rarity tint; toast on new unlock via realtime.
+- **Social** — followers/following counts, follow/unfollow, recent activity feed (reviews, reactions, completions), public profile share link.
 
-Rebuilt `Index.tsx` shows **only K-content** on the home page (Western lives in its own tab):
+All sections use the Kocowa editorial dark theme (magenta accent, Sora display, vertical posters where applicable).
 
-- Hero banner: trending K-dramas (large landscape, autoplay backdrop)
-- Continue Watching (existing logic)
-- Trending K-Dramas (kisskh "Hot" feel)
-- Latest K-Drama Episodes (first_air_date.desc)
-- Kocowa-style "Originals & Exclusives" rail (top-rated KR with year >= 2023)
-- Romance K-Drama
-- Thriller & Mystery K-Drama
-- Comedy K-Drama
-- Korean Movies
-- Variety & Reality (TMDB genre 10764 + KR)
-- Top Rated K-Drama (all time)
+## 3. Interactivity systems
 
-No Western/Hollywood rows on `/`. Anime stays on its existing genre page, not on home.
+**Continue Watching + Up Next**
+- New `watch_progress` table: `user_id, tmdb_id, media_type, season, episode, progress_seconds, duration_seconds, updated_at`.
+- VidLink `postMessage` listener in the player wrapper writes progress every 15s.
+- "Continue Watching" row on `/home` and `/profile`; "Up Next" suggests next episode for TV.
 
-## Western tab (`/western`, new page)
+**Reactions & comments**
+- Extend existing `comments` with a `reactions` table (`comment_id, user_id, emoji`).
+- New `TitleComments` component on movie/TV detail pages: emoji reactions, threaded replies, sort by top/new.
 
-General TMDB content that does NOT appear on the K-Drama home:
+**Watch parties revamp**
+- Polish `WatchParty.tsx`: presence avatars, typing indicator, emoji reactions overlay on the player, host playback sync via realtime broadcast (play/pause/seek events on a `watch_parties` channel), invite link with party code.
 
-- Hero: trending all (non-KR filter)
-- Trending Movies
-- Trending TV
-- Popular Movies
-- Top Rated Movies
-- Now Playing
-- Upcoming
-- Action / Comedy / Horror / Sci-Fi / Drama rows
-- Link out to `/genres` for the full grid
+**Daily quests**
+- `daily_quests` table (template) + `user_daily_quests` (per-user progress, resets at UTC midnight).
+- Seed quests: "Watch 1 episode", "Leave a reaction", "Add 1 favorite", "Visit Live TV". Each grants XP via the existing leveling hook.
+- Quests panel on profile + home sidebar widget.
 
-Implementation: reuse existing `discoverMovies` / `discoverTV` with `withoutGenres` or `with_original_language=!ko` filter where applicable. Add a small `fetchWestern*` helper in `src/lib/tmdb.ts`.
+## 4. Database changes (single migration)
 
-Navbar gets two top-level tabs: **K-Drama** (default, `/`) and **Western** (`/western`), plus **Live TV** and the existing **Genres / Search / Profile**.
+- `watch_progress` table + RLS (owner-only) + grants.
+- `comment_reactions` table + RLS + grants.
+- `daily_quests` (admin-managed, public read) and `user_daily_quests` (owner-only) + grants.
+- Add `accent_color`, `banner_url` columns to `profiles`.
+- Enable realtime on `watch_party_messages`, `watch_party_participants`, `user_achievements`, `user_xp`.
 
-## Live TV tab (`/live-tv`, new page)
+## 5. Dependency vulnerabilities (visible in scan)
 
-Mixed international lineup, kisskh-style player shell with a server/channel switcher and reload button. Channels (all iframe embeds with "Open in new tab" fallback):
+Bump `@supabase/supabase-js`, `react-router-dom`, and `recharts` to current versions to clear the high/medium advisories shown in the side panel.
 
-Korean
-- KBS World (YouTube live)
-- Arirang TV (YouTube live)
-- MBC / SBS (dlhd.pk mirror)
-- tvN Asia (dlhd.pk mirror)
+## Out of scope
 
-English
-- BBC One, Sky News (dlhd.pk mirrors)
-- CNN International (YouTube live)
+- No new third-party streaming providers beyond VidLink + dlhd.pk.
+- No real-file movie downloads (still requires Real-Debrid — not part of this plan).
 
-Dutch
-- NPO 1, RTL 4, Ziggo Sport (dlhd.pk mirrors)
+## Technical notes
 
-State: `channelIdx`, `reloadKey`. Iframe uses `allow="autoplay; fullscreen; encrypted-media; picture-in-picture"`, `referrerPolicy="no-referrer"`, `sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"`. Each entry has a `note` field. No race countdown — this is a permanent channel grid.
-
-## TMDB API key — secured
-
-Store the pasted key as the `TMDB_API_KEY` secret used by the existing `supabase/functions/tmdb-proxy/index.ts`. The frontend keeps calling `tmdb-proxy` via `supabase.functions.invoke`, so the key never ships to the browser. After the secret is set, redeploy the proxy. (Will be requested via `add_secret` in build mode — please paste the key into the secure prompt rather than chat so it isn't logged.)
-
-## Visual direction (kisskh.do × Kocowa+)
-
-- Background: charcoal `#1c1c1c` (existing core rule) — kept
-- Primary accent: amber/gold `hsl(35 90% 55%)` (existing) — kept; Kocowa-style soft hover glow on cards
-- Cards: 16:9 landscape, rounded-md, subtle border, hover lifts + shows title/episode count overlay (kisskh)
-- Row headers: small uppercase eyebrow + bold title (Kocowa editorial)
-- Player page: dark chrome, server switcher chips under the iframe (kisskh)
-- Typography: keep existing fonts; no font swap needed
-
-## Files to touch
-
-- `src/App.tsx` — restore full route table, remove Discontinued catch-all
-- `src/pages/Index.tsx` — rewrite as K-Drama-only home
-- `src/pages/Western.tsx` — new
-- `src/pages/LiveTV.tsx` — new (port channel-switcher pattern from current `Discontinued.tsx`, drop the countdown)
-- `src/components/Navbar.tsx` — add K-Drama / Western / Live TV tabs
-- `src/lib/tmdb.ts` — add `fetchWesternMovies`, `fetchWesternTV` helpers (`with_original_language=!ko`)
-- Delete `src/pages/Discontinued.tsx`
-- Set `TMDB_API_KEY` secret via `add_secret`
-
-## Out of scope (call out)
-
-- No anime/Bollywood/CDrama rows (you picked Western only). Easy to add later.
-- Live TV iframes depend on third-party embed availability; broken streams will show the "Open in new tab" fallback.
-- No DB schema changes.
+- VidLink progress events: `window.addEventListener('message', e => e.origin === 'https://vidlink.pro' && e.data?.type === 'MEDIA_DATA' …)`.
+- dlhd.pk iframes need `referrerPolicy="no-referrer"` and `allow="autoplay; encrypted-media; fullscreen"`; some channels may still block embedding — the per-channel "Open in new tab" link is the documented fallback.
+- Daily quest reset handled by a `pg_cron` job hitting a new `reset-daily-quests` edge function at 00:00 UTC.
+- XP awards funnel through the existing `useAchievementChecker` hook so leveling stays consistent.
