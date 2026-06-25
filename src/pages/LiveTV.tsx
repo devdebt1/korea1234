@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageTransition } from "@/components/PageTransition";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Radio, RefreshCw, ExternalLink, Tv } from "lucide-react";
 import { DLHD_CHANNELS, DLHD_CATEGORIES, dlhdEmbedUrl, type DlhdChannel } from "@/data/dlhdChannels";
+import { useDailyQuests } from "@/hooks/useDailyQuests";
 
 const LiveTV = () => {
   const [idx, setIdx] = useState(0);
