@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   User, Clock, Bookmark, Trash2, Play, Settings, Loader2,
   Film, Tv, Star, Grid3X3, LayoutList, Users,
-  Trophy, Activity, ChevronRight,
+  Trophy, Activity, ChevronRight, Sparkles,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
