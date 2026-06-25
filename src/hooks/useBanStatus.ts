@@ -48,9 +48,8 @@ export const useBanStatus = () => {
       }
 
       const { data: ban, error } = await supabase
-        .from('user_bans')
+        .from('my_ban_status' as any)
         .select('*')
-        .eq('user_id', user.id)
         .order('banned_at', { ascending: false })
         .limit(1)
         .maybeSingle();
