@@ -20,6 +20,7 @@ import { SharedWatchlists } from "@/components/social/SharedWatchlists";
 import { WatchStatsDashboard } from "@/components/profile/WatchStatsDashboard";
 import { ActivityFeed } from "@/components/profile/ActivityFeed";
 import { AchievementsBadges } from "@/components/profile/AchievementsBadges";
+import { DailyQuestsPanel } from "@/components/profile/DailyQuestsPanel";
 import { GenreTasteProfile } from "@/components/profile/GenreTasteProfile";
 import { getContinueWatching, removeWatchProgress, WatchProgress } from "@/lib/watchHistory";
 import { getImageUrl, fetchMovieDetails, fetchTVDetails } from "@/lib/tmdb";
