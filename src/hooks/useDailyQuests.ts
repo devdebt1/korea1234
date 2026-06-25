@@ -75,18 +75,17 @@ export const useDailyQuests = () => {
     }));
 
     if (completed && !current?.completed) {
-      // award XP
       const { data: xpRow } = await supabase
         .from("user_xp")
-        .select("xp, level")
+        .select("total_xp, level")
         .eq("user_id", user.id)
         .maybeSingle();
-      const currentXp = (xpRow?.xp as number) ?? 0;
+      const currentXp = (xpRow?.total_xp as number) ?? 0;
       const currentLevel = (xpRow?.level as number) ?? 1;
       const newXp = currentXp + quest.xp_reward;
       const newLevel = Math.max(currentLevel, Math.floor(newXp / 500) + 1);
       await supabase.from("user_xp").upsert(
-        { user_id: user.id, xp: newXp, level: newLevel, updated_at: new Date().toISOString() },
+        { user_id: user.id, total_xp: newXp, level: newLevel, updated_at: new Date().toISOString() },
         { onConflict: "user_id" }
       );
       toast.success(`Quest complete! +${quest.xp_reward} XP`, {
