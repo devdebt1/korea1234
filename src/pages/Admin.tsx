@@ -32,8 +32,8 @@ const Admin = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isDev, setIsDev] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [currentUserEmail, setCurrentUserEmail] = useState("");
   const [userSearch, setUserSearch] = useState("");
   const [banUserId, setBanUserId] = useState("");
   const [banReason, setBanReason] = useState("");
