@@ -152,24 +152,75 @@ export interface EmbedServer {
   id: string;
   name: string;
   hasSubtitles: boolean;
+  description: string;
+  externalOnly?: boolean;
+  movieTemplate?: string;
+  tvTemplate?: string;
 }
 
 export const EMBED_SERVERS: EmbedServer[] = [
-  { id: "vidlink", name: "VidLink (HD)", hasSubtitles: true },
+  {
+    id: "vidlink",
+    name: "VidLink (HD)",
+    hasSubtitles: true,
+    description: "Primary embedded player",
+  },
+  ...[
+    {
+      id: "authorized-1",
+      name: import.meta.env.VITE_AUTHORIZED_SERVER_1_NAME || "Authorized Source 1",
+      hasSubtitles: true,
+      description: "Configured licensed playback source",
+      movieTemplate: import.meta.env.VITE_AUTHORIZED_MOVIE_EMBED_1,
+      tvTemplate: import.meta.env.VITE_AUTHORIZED_TV_EMBED_1,
+    },
+    {
+      id: "authorized-2",
+      name: import.meta.env.VITE_AUTHORIZED_SERVER_2_NAME || "Authorized Source 2",
+      hasSubtitles: true,
+      description: "Configured licensed playback source",
+      movieTemplate: import.meta.env.VITE_AUTHORIZED_MOVIE_EMBED_2,
+      tvTemplate: import.meta.env.VITE_AUTHORIZED_TV_EMBED_2,
+    },
+  ].filter((server) => server.movieTemplate || server.tvTemplate),
+  {
+    id: "official-options",
+    name: "Official Watch Options",
+    hasSubtitles: false,
+    description: "Open legal provider availability in a new tab",
+    externalOnly: true,
+  },
 ];
 
 // VidLink theme params keep the embedded player on-brand with the site.
 const VIDLINK_PARAMS = "primaryColor=ec4899&secondaryColor=f9a8d4&iconColor=ffffff&title=true&poster=true&autoplay=false";
+
+const fillEmbedTemplate = (template: string, id: number, season: number, episode: number) => {
+  return template
+    .replace(/\{id\}/g, String(id))
+    .replace(/\{tmdbId\}/g, String(id))
+    .replace(/\{season\}/g, String(season))
+    .replace(/\{episode\}/g, String(episode));
+};
 
 export const getEmbedUrl = (
   id: number,
   type: "movie" | "tv" = "movie",
   season?: number,
   episode?: number,
-  _serverId: string = "vidlink"
+  serverId: string = "vidlink"
 ): string => {
   const s = season ?? 1;
   const e = episode ?? 1;
+  const server = EMBED_SERVERS.find((item) => item.id === serverId) || EMBED_SERVERS[0];
+
+  if (server.externalOnly) {
+    return `https://www.themoviedb.org/${type}/${id}/watch`;
+  }
+
+  const template = type === "tv" ? server.tvTemplate : server.movieTemplate;
+  if (template) return fillEmbedTemplate(template, id, s, e);
+
   return type === "tv"
     ? `https://vidlink.pro/tv/${id}/${s}/${e}?${VIDLINK_PARAMS}`
     : `https://vidlink.pro/movie/${id}?${VIDLINK_PARAMS}`;
