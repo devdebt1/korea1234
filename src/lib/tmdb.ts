@@ -197,10 +197,10 @@ const VIDLINK_PARAMS = "primaryColor=ec4899&secondaryColor=f9a8d4&iconColor=ffff
 
 const fillEmbedTemplate = (template: string, id: number, season: number, episode: number) => {
   return template
-    .replaceAll("{id}", String(id))
-    .replaceAll("{tmdbId}", String(id))
-    .replaceAll("{season}", String(season))
-    .replaceAll("{episode}", String(episode));
+    .replace(/\{id\}/g, String(id))
+    .replace(/\{tmdbId\}/g, String(id))
+    .replace(/\{season\}/g, String(season))
+    .replace(/\{episode\}/g, String(episode));
 };
 
 export const getEmbedUrl = (
