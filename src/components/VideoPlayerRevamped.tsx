@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { 
   X, Maximize, Minimize, ShieldCheck, Server, Captions, 
   SkipForward, SkipBack, ChevronDown, Check,
-  Tv, Monitor, Smartphone, Keyboard, AlertTriangle, RotateCw
+  Tv, Monitor, Smartphone, Keyboard, AlertTriangle, RotateCw, ExternalLink
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -49,6 +49,8 @@ export const VideoPlayerRevamped = ({
   const [serverPanelOpen, setServerPanelOpen] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [swipeHint, setSwipeHint] = useState<string | null>(null);
+  const [loadIssue, setLoadIssue] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const playerRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const hideControlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -60,6 +62,7 @@ export const VideoPlayerRevamped = ({
   const aliveServers = useMemo(() => getAliveServers(EMBED_SERVERS), [getAliveServers]);
   const currentServer = aliveServers.find(s => s.id === selectedServer) || aliveServers[0];
   const embedUrl = getEmbedUrl(contentId, contentType, season, episode, currentServer.id);
+  const canEmbedCurrentServer = !currentServer.externalOnly;
 
   const switchToNextServer = useCallback((markCurrentDead = false) => {
     if (markCurrentDead) reportFailure(currentServer.id);
@@ -79,6 +82,7 @@ export const VideoPlayerRevamped = ({
     }
 
     setIsLoading(true);
+    setLoadIssue(false);
     setPopupBlocked(0);
   }, [currentServer.id, isServerDead, reportFailure, resetAll]);
 
@@ -87,25 +91,44 @@ export const VideoPlayerRevamped = ({
       const next = aliveServers[0];
       setSelectedServer(next.id);
       setIsLoading(true);
+      setLoadIssue(false);
     }
   }, [selectedServer, isServerDead, aliveServers]);
 
   const handleServerChange = (serverId: string) => {
     setIsLoading(true);
+    setLoadIssue(false);
     setSelectedServer(serverId);
     setPopupBlocked(0);
     setServerPanelOpen(false);
   };
 
+  const reloadPlayer = () => {
+    setIsLoading(true);
+    setLoadIssue(false);
+    setPopupBlocked(0);
+    setReloadNonce((value) => value + 1);
+  };
+
+  const openSource = () => {
+    window.open(embedUrl, "_blank", "noopener,noreferrer");
+  };
+
   useEffect(() => {
+    if (!canEmbedCurrentServer) {
+      setIsLoading(false);
+      setLoadIssue(false);
+      return;
+    }
     if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
     loadTimeoutRef.current = setTimeout(() => {
       if (isLoading) {
-        switchToNextServer(true);
+        setLoadIssue(true);
+        switchToNextServer(false);
       }
-    }, 10000);
+    }, 16000);
     return () => { if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current); };
-  }, [currentServer.id, isLoading, switchToNextServer]);
+  }, [canEmbedCurrentServer, currentServer.id, isLoading, reloadNonce, switchToNextServer]);
 
   const resetHideTimer = useCallback(() => {
     setControlsVisible(true);
@@ -303,13 +326,24 @@ export const VideoPlayerRevamped = ({
                                     <AlertTriangle className="h-3 w-3" />
                                     Unavailable
                                   </span>
-                                ) : server.hasSubtitles && (
-                                  <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/25">
-                                    <Captions className="h-3 w-3" />
-                                    Subtitles
-                                  </span>
+                                ) : (
+                                  <>
+                                    {server.hasSubtitles && (
+                                      <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/25">
+                                        <Captions className="h-3 w-3" />
+                                        Subtitles
+                                      </span>
+                                    )}
+                                    {server.externalOnly && (
+                                      <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70 border border-white/10">
+                                        <ExternalLink className="h-3 w-3" />
+                                        External
+                                      </span>
+                                    )}
+                                  </>
                                 )}
                               </div>
+                              <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{server.description}</p>
                             </div>
                             {!dead && selectedServer === server.id && (
                               <div className="h-6 w-6 rounded-full bg-primary flex items-center justify-center">
@@ -336,11 +370,21 @@ export const VideoPlayerRevamped = ({
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => switchToNextServer(true)}
+              onClick={reloadPlayer}
               className="h-10 w-10 md:h-11 md:w-11 text-white/80 hover:text-white hover:bg-white/10 rounded-md"
-              title="Try next server"
+              title="Reload player"
             >
               <RotateCw className="h-5 w-5" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={openSource}
+              className="h-10 w-10 md:h-11 md:w-11 text-white/80 hover:text-white hover:bg-white/10 rounded-md"
+              title="Open source in new tab"
+            >
+              <ExternalLink className="h-5 w-5" />
             </Button>
 
             <Button
@@ -374,43 +418,89 @@ export const VideoPlayerRevamped = ({
 
       {/* Video Container */}
       <div className="flex-1 w-full relative overflow-hidden">
-        {isLoading && (
+        {!canEmbedCurrentServer ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-black z-10 px-6">
+            <div className="max-w-md text-center space-y-4">
+              <div className="mx-auto h-14 w-14 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center">
+                <ExternalLink className="h-7 w-7 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-xl font-display font-bold text-white">Open official watch options</h3>
+                <p className="mt-2 text-sm text-white/60">
+                  This source shows legal availability outside the embedded player.
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button onClick={openSource} className="gap-2 rounded-full">
+                  <ExternalLink className="h-4 w-4" />
+                  Open in new tab
+                </Button>
+                <Button variant="outline" onClick={() => switchToNextServer(false)} className="gap-2 rounded-full border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                  <Server className="h-4 w-4" />
+                  Try another source
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : isLoading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black z-10">
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col items-center gap-4 px-6 text-center">
               <div className="relative">
                 <div className="absolute -inset-4 rounded-full bg-primary/20 blur-xl" />
                 <div className="relative animate-spin rounded-full h-14 w-14 border-4 border-primary/20 border-t-primary" />
               </div>
               <div className="text-center space-y-3">
-                <p className="text-white/60 text-sm font-medium">Loading {currentServer.name}...</p>
-                <button
-                  type="button"
-                  onClick={() => switchToNextServer(true)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white/75 hover:border-primary/60 hover:text-primary transition-colors"
-                >
-                  <RotateCw className="h-3.5 w-3.5" />
-                  Try next server
-                </button>
+                <p className="text-white/60 text-sm font-medium">
+                  {loadIssue ? `${currentServer.name} is taking longer than usual.` : `Loading ${currentServer.name}...`}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={reloadPlayer}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white/75 hover:border-primary/60 hover:text-primary transition-colors"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" />
+                    Reload
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchToNextServer(true)}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white/75 hover:border-primary/60 hover:text-primary transition-colors"
+                  >
+                    <Server className="h-3.5 w-3.5" />
+                    Try next source
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openSource}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white/75 hover:border-primary/60 hover:text-primary transition-colors"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Open tab
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        <iframe
-          key={`${selectedServer}-${season}-${episode}`}
-          src={embedUrl}
-          className={cn(
-            "w-full h-full transition-opacity duration-500",
-            isLoading ? "opacity-0" : "opacity-100"
-          )}
-          allowFullScreen={true}
-          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-          referrerPolicy="no-referrer"
-          onLoad={() => { setIsLoading(false); reportSuccess(currentServer.id); }}
-          onError={() => switchToNextServer(true)}
-          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups"
-          style={{ border: 'none' }}
-        />
+        {canEmbedCurrentServer && (
+          <iframe
+            key={`${selectedServer}-${contentId}-${season}-${episode}-${reloadNonce}`}
+            src={embedUrl}
+            className={cn(
+              "w-full h-full transition-opacity duration-500",
+              isLoading ? "opacity-0" : "opacity-100"
+            )}
+            allowFullScreen={true}
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+            referrerPolicy="no-referrer"
+            onLoad={() => { setIsLoading(false); setLoadIssue(false); reportSuccess(currentServer.id); }}
+            onError={() => { setLoadIssue(true); switchToNextServer(false); }}
+            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups"
+            style={{ border: 'none' }}
+          />
+        )}
       </div>
 
       {/* Bottom Controls - TV Shows */}
