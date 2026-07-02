@@ -12,6 +12,8 @@ const LiveTV = () => {
   const [idx, setIdx] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
   const [filter, setFilter] = useState<(typeof DLHD_CATEGORIES)[number]>("All");
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadIssue, setLoadIssue] = useState(false);
   const { trackProgress } = useDailyQuests();
 
   useEffect(() => { trackProgress("visit_live_tv"); }, [trackProgress]);
@@ -23,6 +25,22 @@ const LiveTV = () => {
   );
 
   const url = dlhdEmbedUrl(channel.id);
+
+  useEffect(() => {
+    setIsLoading(true);
+    setLoadIssue(false);
+    const timer = setTimeout(() => {
+      setLoadIssue(true);
+      setIsLoading(false);
+    }, 14000);
+    return () => clearTimeout(timer);
+  }, [channel.id, reloadKey]);
+
+  const reloadChannel = () => {
+    setIsLoading(true);
+    setLoadIssue(false);
+    setReloadKey((k) => k + 1);
+  };
 
   return (
     <PageTransition>
@@ -56,7 +74,7 @@ const LiveTV = () => {
               <span className="text-xs text-muted-foreground">({channel.category})</span>
             </div>
             <div className="flex items-center gap-1">
-              <Button size="sm" variant="ghost" onClick={() => setReloadKey((k) => k + 1)} className="gap-1">
+              <Button size="sm" variant="ghost" onClick={reloadChannel} className="gap-1">
                 <RefreshCw className="h-3 w-3" /> Reload
               </Button>
               <a
@@ -71,6 +89,42 @@ const LiveTV = () => {
           </div>
 
           <div className="relative rounded-xl overflow-hidden bg-black border border-border/40 shadow-2xl aspect-video">
+            {(isLoading || loadIssue) && (
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 px-4">
+                <div className="max-w-sm text-center space-y-4">
+                  {isLoading ? (
+                    <div className="mx-auto h-12 w-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+                  ) : (
+                    <div className="mx-auto h-12 w-12 rounded-full border border-primary/25 bg-primary/10 flex items-center justify-center">
+                      <Tv className="h-6 w-6 text-primary" />
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-semibold">
+                      {isLoading ? `Loading ${channel.name}` : "This channel may block embedded playback"}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {isLoading
+                        ? "If it stays black, reload or open it in a new tab."
+                        : "Use reload, choose another channel, or open the stream directly."}
+                    </p>
+                  </div>
+                  <div className="flex justify-center gap-2 flex-wrap">
+                    <Button size="sm" onClick={reloadChannel} className="gap-1">
+                      <RefreshCw className="h-3 w-3" /> Reload
+                    </Button>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-md border border-border/50 px-3 py-2 text-xs font-medium hover:bg-card/60"
+                    >
+                      <ExternalLink className="h-3 w-3" /> Open in new tab
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )}
             <iframe
               key={`${channel.id}-${reloadKey}`}
               src={url}
@@ -78,6 +132,14 @@ const LiveTV = () => {
               allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
               allowFullScreen
               referrerPolicy="no-referrer"
+              onLoad={() => {
+                setIsLoading(false);
+                setLoadIssue(false);
+              }}
+              onError={() => {
+                setIsLoading(false);
+                setLoadIssue(true);
+              }}
               sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
             />
           </div>
@@ -110,7 +172,7 @@ const LiveTV = () => {
                     key={c.id}
                     onClick={() => {
                       setIdx(globalIdx);
-                      setReloadKey((k) => k + 1);
+                      reloadChannel();
                     }}
                     className={`text-left rounded-lg border p-3 transition-colors ${
                       globalIdx === idx
