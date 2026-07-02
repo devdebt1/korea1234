@@ -111,7 +111,11 @@ export const VideoPlayerRevamped = ({
   };
 
   const openSource = () => {
-    window.open(embedUrl, "_blank", "noopener,noreferrer");
+    const link = document.createElement("a");
+    link.href = embedUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.click();
   };
 
   useEffect(() => {

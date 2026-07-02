@@ -129,7 +129,7 @@ const LiveTV = () => {
               key={`${channel.id}-${reloadKey}`}
               src={url}
               className="w-full h-full"
-              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
               referrerPolicy="no-referrer"
               onLoad={() => {
