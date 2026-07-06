@@ -160,6 +160,14 @@ export interface EmbedServer {
 
 export const EMBED_SERVERS: EmbedServer[] = [
   {
+    id: "vidfast",
+    name: "VidFast (Ad-Free)",
+    hasSubtitles: true,
+    description: "No ads, no popups — sandboxed player",
+    movieTemplate: "https://vidfast.pro/movie/{tmdbId}?autoPlay=false",
+    tvTemplate: "https://vidfast.pro/tv/{tmdbId}/{season}/{episode}?autoPlay=false",
+  },
+  {
     id: "vidlink",
     name: "VidLink (HD)",
     hasSubtitles: true,
@@ -191,6 +199,7 @@ export const EMBED_SERVERS: EmbedServer[] = [
     externalOnly: true,
   },
 ];
+
 
 // VidLink theme params keep the embedded player on-brand with the site.
 const VIDLINK_PARAMS = "primaryColor=ec4899&secondaryColor=f9a8d4&iconColor=ffffff&title=true&poster=true&autoplay=false";
