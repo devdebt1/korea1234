@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
+import { InstallAppButton } from "./InstallAppButton";
 
 export const Footer = () => {
   return (
@@ -13,9 +14,13 @@ export const Footer = () => {
             <Link to="/dmca" className="hover:text-foreground transition-colors">DMCA</Link>
             <Link to="/changelog" className="hover:text-foreground transition-colors">Changelog</Link>
           </nav>
-          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Flux-UX</p>
+          <div className="flex items-center gap-4">
+            <InstallAppButton variant="outline" className="h-8 text-xs" />
+            <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Flux-UX</p>
+          </div>
         </div>
       </div>
     </footer>
   );
 };
+
