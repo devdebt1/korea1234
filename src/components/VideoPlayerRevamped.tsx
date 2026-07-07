@@ -501,9 +501,6 @@ export const VideoPlayerRevamped = ({
             referrerPolicy="no-referrer"
             onLoad={() => { setIsLoading(false); setLoadIssue(false); reportSuccess(currentServer.id); }}
             onError={() => { setLoadIssue(true); switchToNextServer(false); }}
-            {...(currentServer.id === "vidfast"
-              ? {}
-              : { sandbox: "allow-scripts allow-same-origin allow-forms allow-presentation allow-popups" })}
             style={{ border: 'none' }}
           />
         )}
