@@ -140,7 +140,6 @@ const LiveTV = () => {
                 setIsLoading(false);
                 setLoadIssue(true);
               }}
-              sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
             />
           </div>
           {channel.note && (
