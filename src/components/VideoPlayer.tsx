@@ -309,7 +309,9 @@ export const VideoPlayer = ({
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write"
           referrerPolicy="no-referrer"
           onLoad={() => setIsLoading(false)}
-          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups"
+          {...(selectedServer === "vidfast"
+            ? {}
+            : { sandbox: "allow-scripts allow-same-origin allow-forms allow-presentation allow-popups" })}
           style={{ 
             border: 'none',
             display: 'block',
