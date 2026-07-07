@@ -1151,6 +1151,45 @@ export type Database = {
       }
     }
     Functions: {
+      complete_daily_quest: { Args: { _code: string }; Returns: Json }
+      get_leaderboard: {
+        Args: { _limit?: number; _mode?: string }
+        Returns: {
+          avatar_url: string
+          current_streak: number
+          display_name: string
+          level: number
+          total_xp: number
+          user_id: string
+        }[]
+      }
+      get_public_user_achievements: {
+        Args: { _user_id: string }
+        Returns: {
+          achievement_id: string
+          unlocked_at: string
+        }[]
+      }
+      get_public_user_statistics: {
+        Args: { _user_id: string }
+        Returns: {
+          comments_count: number
+          movies_watched: number
+          reviews_count: number
+          tv_shows_watched: number
+          user_id: string
+        }[]
+      }
+      get_public_user_xp: {
+        Args: { _user_id: string }
+        Returns: {
+          current_streak: number
+          level: number
+          longest_streak: number
+          total_xp: number
+          user_id: string
+        }[]
+      }
       get_user_email: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {
@@ -1159,6 +1198,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      sync_user_stats_and_achievements: { Args: never; Returns: Json }
+      track_daily_activity: { Args: never; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "super_admin"

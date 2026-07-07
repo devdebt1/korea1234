@@ -49,8 +49,8 @@ const UserProfile = () => {
     queryKey: ["user-stats", id],
     queryFn: async () => {
       if (!id) return null;
-      const { data } = await supabase.from("user_statistics").select("*").eq("user_id", id).single();
-      return data;
+      const { data } = await supabase.rpc("get_public_user_statistics", { _user_id: id });
+      return (data && (data as any[])[0]) || null;
     },
     enabled: !!id,
   });

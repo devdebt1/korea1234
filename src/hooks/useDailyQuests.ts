@@ -53,21 +53,23 @@ export const useDailyQuests = () => {
     const current = progress[code];
     if (current?.completed) return;
 
-    const newProgress = Math.min((current?.progress ?? 0) + increment, quest.goal);
-    const completed = newProgress >= quest.goal;
+    // Server-side function validates the quest, increments progress, and awards XP.
+    // Client can no longer fabricate quest completion or XP.
+    let remaining = Math.max(1, increment);
+    let lastResp: any = null;
+    while (remaining > 0) {
+      const { data, error } = await supabase.rpc('complete_daily_quest', { _code: code });
+      if (error) {
+        console.error('complete_daily_quest failed', error);
+        break;
+      }
+      lastResp = data;
+      if ((data as any)?.already_completed || (data as any)?.completed) break;
+      remaining -= 1;
+    }
 
-    await supabase.from("user_daily_quests").upsert(
-      {
-        user_id: user.id,
-        quest_code: code,
-        progress: newProgress,
-        goal: quest.goal,
-        completed,
-        quest_date: todayUTC(),
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id,quest_code,quest_date" }
-    );
+    const newProgress = Math.min((current?.progress ?? 0) + increment, quest.goal);
+    const completed = Boolean((lastResp as any)?.completed) || newProgress >= quest.goal;
 
     setProgress((prev) => ({
       ...prev,
@@ -75,19 +77,6 @@ export const useDailyQuests = () => {
     }));
 
     if (completed && !current?.completed) {
-      const { data: xpRow } = await supabase
-        .from("user_xp")
-        .select("total_xp, level")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      const currentXp = (xpRow?.total_xp as number) ?? 0;
-      const currentLevel = (xpRow?.level as number) ?? 1;
-      const newXp = currentXp + quest.xp_reward;
-      const newLevel = Math.max(currentLevel, Math.floor(newXp / 500) + 1);
-      await supabase.from("user_xp").upsert(
-        { user_id: user.id, total_xp: newXp, level: newLevel, updated_at: new Date().toISOString() },
-        { onConflict: "user_id" }
-      );
       toast.success(`Quest complete! +${quest.xp_reward} XP`, {
         description: quest.title,
       });
