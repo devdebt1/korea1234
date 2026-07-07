@@ -59,6 +59,7 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
       </HashRouter>
+      <InstallAppBanner />
     </TooltipProvider>
   </QueryClientProvider>
 );
