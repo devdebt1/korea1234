@@ -45,8 +45,12 @@ export const AchievementsBadges = ({ userId }: { userId?: string }) => {
   const { data: userAchievements = [] } = useQuery({
     queryKey: ["user-achievements", userId],
     queryFn: async () => {
-      const { data } = await supabase.from("user_achievements").select("*").eq("user_id", userId!);
-      return (data || []) as UserAchievement[];
+      const { data } = await supabase.rpc("get_public_user_achievements", { _user_id: userId! });
+      return ((data || []) as any[]).map((r) => ({
+        id: r.achievement_id,
+        achievement_id: r.achievement_id,
+        unlocked_at: r.unlocked_at,
+      })) as UserAchievement[];
     },
     enabled: !!userId,
   });
@@ -54,8 +58,8 @@ export const AchievementsBadges = ({ userId }: { userId?: string }) => {
   const { data: userXp } = useQuery({
     queryKey: ["user-xp", userId],
     queryFn: async () => {
-      const { data } = await supabase.from("user_xp").select("*").eq("user_id", userId!).maybeSingle();
-      return data;
+      const { data } = await supabase.rpc("get_public_user_xp", { _user_id: userId! });
+      return (data && (data as any[])[0]) || null;
     },
     enabled: !!userId,
   });

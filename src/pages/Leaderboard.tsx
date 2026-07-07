@@ -23,18 +23,14 @@ const Leaderboard = () => {
   const { data: xpLeaderboard = [] } = useQuery({
     queryKey: ["leaderboard-xp"],
     queryFn: async () => {
-      const { data: xpData } = await supabase
-        .from("user_xp").select("user_id, total_xp, level, current_streak")
-        .order("total_xp", { ascending: false }).limit(50);
-      if (!xpData?.length) return [];
-      const userIds = xpData.map(x => x.user_id);
-      const { data: profiles } = await supabase
-        .from("public_profiles").select("id, display_name, avatar_url").in("id", userIds);
-      const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
-      return xpData.map(x => ({
-        ...x,
-        display_name: profileMap.get(x.user_id)?.display_name || "Anonymous",
-        avatar_url: profileMap.get(x.user_id)?.avatar_url || null,
+      const { data } = await supabase.rpc("get_leaderboard", { _mode: "xp", _limit: 50 });
+      return ((data || []) as any[]).map((r) => ({
+        user_id: r.user_id,
+        total_xp: r.total_xp ?? 0,
+        level: r.level ?? 1,
+        current_streak: r.current_streak ?? 0,
+        display_name: r.display_name || "Anonymous",
+        avatar_url: r.avatar_url,
       })) as LeaderboardEntry[];
     },
   });
@@ -42,18 +38,14 @@ const Leaderboard = () => {
   const { data: streakLeaderboard = [] } = useQuery({
     queryKey: ["leaderboard-streaks"],
     queryFn: async () => {
-      const { data: xpData } = await supabase
-        .from("user_xp").select("user_id, total_xp, level, current_streak")
-        .order("current_streak", { ascending: false }).limit(50);
-      if (!xpData?.length) return [];
-      const userIds = xpData.map(x => x.user_id);
-      const { data: profiles } = await supabase
-        .from("public_profiles").select("id, display_name, avatar_url").in("id", userIds);
-      const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
-      return xpData.map(x => ({
-        ...x,
-        display_name: profileMap.get(x.user_id)?.display_name || "Anonymous",
-        avatar_url: profileMap.get(x.user_id)?.avatar_url || null,
+      const { data } = await supabase.rpc("get_leaderboard", { _mode: "streak", _limit: 50 });
+      return ((data || []) as any[]).map((r) => ({
+        user_id: r.user_id,
+        total_xp: r.total_xp ?? 0,
+        level: r.level ?? 1,
+        current_streak: r.current_streak ?? 0,
+        display_name: r.display_name || "Anonymous",
+        avatar_url: r.avatar_url,
       })) as LeaderboardEntry[];
     },
   });
