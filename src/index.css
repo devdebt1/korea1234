@@ -279,11 +279,17 @@
 
 @layer utilities {
   .text-gradient {
-    @apply text-primary;
+    background: linear-gradient(120deg, hsl(var(--primary)) 0%, hsl(var(--flux-magenta)) 50%, hsl(var(--flux-indigo)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .text-gradient-aurora {
-    @apply text-primary;
+    background: linear-gradient(120deg, hsl(var(--primary)), hsl(var(--flux-glow)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .bg-surface-0 { background: hsl(var(--surface-0)); }
@@ -291,11 +297,11 @@
   .bg-surface-2 { background: hsl(var(--surface-2)); }
   .bg-surface-3 { background: hsl(var(--surface-3)); }
 
-  .shadow-glow { box-shadow: none; }
-  .shadow-glow-lg { box-shadow: none; }
-  .shadow-neon { box-shadow: none; }
+  .shadow-glow { box-shadow: 0 0 24px -6px hsl(var(--primary) / 0.55); }
+  .shadow-glow-lg { box-shadow: 0 0 60px -10px hsl(var(--primary) / 0.65), 0 0 20px -4px hsl(var(--primary) / 0.4); }
+  .shadow-neon { box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4), 0 8px 32px -8px hsl(var(--primary) / 0.5); }
   .shadow-card { @apply shadow-sm; }
-  .shadow-hover { @apply shadow-md; }
+  .shadow-hover { box-shadow: 0 12px 40px -12px hsl(var(--primary) / 0.4); }
 
   .hide-scrollbar {
     -ms-overflow-style: none;

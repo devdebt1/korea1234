@@ -6,7 +6,7 @@ interface LogoProps {
   size?: "sm" | "md" | "lg";
 }
 
-export const Logo = ({ className = "", showText = true, size = "md" }: LogoProps) => {
+export const Logo = ({ className = "", size = "md" }: LogoProps) => {
   const sizeClasses = {
     sm: "text-lg",
     md: "text-xl",
@@ -14,9 +14,13 @@ export const Logo = ({ className = "", showText = true, size = "md" }: LogoProps
   };
 
   return (
-    <span className={cn("font-display font-black tracking-tight select-none uppercase", sizeClasses[size], className)}>
+    <span className={cn("font-display font-black tracking-tight select-none uppercase inline-flex items-baseline", sizeClasses[size], className)}>
       <span className="text-foreground">Hallyu</span>
-      <span className="text-primary">+</span>
+      <span
+        className="ml-0.5 bg-gradient-to-br from-primary via-primary to-primary/60 bg-clip-text text-transparent drop-shadow-[0_0_12px_hsl(var(--primary)/0.55)]"
+      >
+        +
+      </span>
     </span>
   );
 };
