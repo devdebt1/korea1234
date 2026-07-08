@@ -13,6 +13,7 @@ import Movies from "./pages/Movies";
 import Trending from "./pages/Trending";
 import ComingSoon from "./pages/ComingSoon";
 import Search from "./pages/Search";
+import Downloads from "./pages/Downloads";
 import MovieDetail from "./pages/MovieDetail";
 import TVDetail from "./pages/TVDetail";
 import Profile from "./pages/Profile";
@@ -46,6 +47,7 @@ const App = () => (
           <Route path="/trending" element={<Trending />} />
           <Route path="/coming-soon" element={<ComingSoon />} />
           <Route path="/search" element={<Search />} />
+          <Route path="/downloads" element={<Downloads />} />
           <Route path="/movie/:id" element={<MovieDetail />} />
           <Route path="/tv/:id" element={<TVDetail />} />
           <Route path="/profile" element={<Profile />} />

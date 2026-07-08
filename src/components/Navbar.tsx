@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, User, Menu, X, LogOut, Shield, Compass, Film, Sparkles, Tv, Clapperboard } from "lucide-react";
+import { Search, User, Menu, X, LogOut, Shield, Compass, Film, Sparkles, Tv, Clapperboard, Download } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
@@ -16,6 +16,7 @@ const navItems = [
   { label: "Live TV", href: "/live-tv", icon: Tv },
   { label: "Movies", href: "/movies", icon: Film },
   { label: "Genres", href: "/genres", icon: Compass },
+  { label: "Downloads", href: "/downloads", icon: Download },
 ];
 
 export const Navbar = () => {
