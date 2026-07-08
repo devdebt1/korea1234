@@ -1,4 +1,4 @@
-import { Home, Search, Film, Bookmark, User } from "lucide-react";
+import { Home, Search, Film, Download, User } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
@@ -8,7 +8,7 @@ const navItems = [
   { icon: Home, label: "Home", href: "/home" },
   { icon: Search, label: "Search", href: "/search" },
   { icon: Film, label: "Movies", href: "/movies" },
-  { icon: Bookmark, label: "My List", href: "/profile" },
+  { icon: Download, label: "Downloads", href: "/downloads" },
   { icon: User, label: "Profile", href: "/profile" },
 ];
 
