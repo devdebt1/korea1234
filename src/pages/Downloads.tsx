@@ -64,11 +64,11 @@ const Downloads = () => {
     enabled: submitted.length > 1,
   });
 
-  const isMovie = selected?.media_type === "movie" || (selected && "title" in selected && !selected.first_air_date && selected.release_date);
+  const isMovie = !!selected && (selected.media_type === "movie" || (!!selected.release_date && !selected.first_air_date));
   const titleOf = (m: Movie) => m.title || m.name || "Untitled";
 
-  const { data: ytsData, isLoading: loadingYts } = useQuery({
-    queryKey: ["yts", selected?.id, titleOf(selected!)],
+  const { data: ytsData, isLoading: loadingYts } = useQuery<YtsMovie[]>({
+    queryKey: ["yts", selected?.id ?? 0],
     queryFn: async () => {
       const t = titleOf(selected!);
       const res = await fetch(`https://yts.mx/api/v2/list_movies.json?query_term=${encodeURIComponent(t)}&limit=20`);
