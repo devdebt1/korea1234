@@ -1,27 +1,41 @@
-## Plan: fix playback server reliability
+# What's New Update Popup
 
-1. **Fix the current server selector**
-   - Update the player so server switching actually changes the embed URL.
-   - Add clearer states for loading, unavailable server, and “try next server”.
-   - Keep automatic fallback, but make it less likely to mark a server dead just because an iframe loads slowly.
+A dialog that appears once when there's a new update to show, dismissible per-user via localStorage. Sources from the existing `pending_changelogs` table so it stays in sync with the Changelog page.
 
-2. **Add only authorized/allowed playback sources**
-   - I can add support for additional providers that you have permission to use, or official/free sources where available.
-   - I won’t add piracy/unauthorized movie embed servers, but I can make the app ready for any legitimate provider links/API you provide.
+## How it decides what to show
 
-3. **Improve the “server doesn’t work” experience**
-   - Add a visible server health indicator.
-   - Add a manual “Reload player” and “Try next source” control.
-   - Add an “Open source in new tab” fallback when an iframe is blocked.
+The popup fetches the most recent site-visible changelog entry. Two ways it triggers:
 
-4. **Live TV reliability pass**
-   - Keep the existing Live TV channel catalog.
-   - Add fallback messaging when a channel iframe blocks embedding.
-   - Add a safer reload flow and make channel switching reset the player correctly.
+1. **Auto (new version)** — If the newest `site_visible` entry has an id the user hasn't seen, show it.
+2. **Admin announce** — If an entry is flagged as an announcement, it takes priority and shows even if the user already dismissed a newer one, until they dismiss the announcement itself.
 
-5. **Technical changes**
-   - Update `src/lib/tmdb.ts` server definitions and URL builder.
-   - Update `src/components/VideoPlayerRevamped.tsx` fallback/reload/server UI.
-   - Update `src/pages/LiveTV.tsx` for clearer channel failure handling.
+Both share the same popup UI. Dismissal is stored in localStorage under `hallyu.whatsnew.seen` (an array of changelog ids), so it works for signed-in and signed-out users.
 
-After approval, I’ll implement the reliability fixes and add legitimate provider slots without adding unauthorized streaming servers.
+## What changes
+
+### Database
+- Add `is_announcement boolean default false` to `pending_changelogs`. Admins toggle this on the entries they want to force-broadcast.
+
+### New component
+- `src/components/WhatsNewDialog.tsx` — Fetches the latest visible entry + any announcement entry, picks which to show (announcement wins), renders a branded dialog with the entry's type icon, version badge, and bullet list of changes. "Got it" button dismisses and stores the id.
+
+### App wiring
+- Mount `<WhatsNewDialog />` in `src/App.tsx` next to `<InstallAppBanner />` so it's global across all routes.
+- Delay first render ~1.5s after mount so it doesn't fight with the splash / install banner.
+
+### Admin controls
+- In `ChangelogPoster.tsx`, add a third button per pending entry: "Announce" (megaphone icon). Toggles `is_announcement`. When on, the button shows "Announcing" in the accent color.
+- Also clear announcements: same button toggles off.
+
+## UX details
+
+- Popup uses the existing `Dialog` component, matches Hallyu+ dark editorial theme (magenta primary, Sora headings).
+- Shows: type icon + label, version badge, date, bullet list of changes, "View full changelog" link to `/changelog`, and a primary "Got it" dismiss button.
+- Never shows in an iframe (preview safety), never shows more than once per entry, never shows if the entry is older than 30 days.
+
+## Files touched
+
+- `supabase/migrations/…` — add `is_announcement` column
+- `src/components/WhatsNewDialog.tsx` — new
+- `src/App.tsx` — mount the dialog
+- `src/components/admin/ChangelogPoster.tsx` — add Announce toggle button

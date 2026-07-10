@@ -26,6 +26,7 @@ import TermsOfService from "./pages/TermsOfService";
 import CookiePolicy from "./pages/CookiePolicy";
 import NotFound from "./pages/NotFound";
 import { InstallAppBanner } from "./components/InstallAppBanner";
+import { WhatsNewDialog } from "./components/WhatsNewDialog";
 
 const queryClient = new QueryClient();
 
@@ -62,6 +63,7 @@ const App = () => (
         </Routes>
       </HashRouter>
       <InstallAppBanner />
+      <WhatsNewDialog />
     </TooltipProvider>
   </QueryClientProvider>
 );

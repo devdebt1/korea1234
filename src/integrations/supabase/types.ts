@@ -434,6 +434,7 @@ export type Database = {
           changes: string[]
           created_at: string
           id: string
+          is_announcement: boolean
           is_published: boolean
           published_at: string | null
           site_visible: boolean
@@ -444,6 +445,7 @@ export type Database = {
           changes?: string[]
           created_at?: string
           id?: string
+          is_announcement?: boolean
           is_published?: boolean
           published_at?: string | null
           site_visible?: boolean
@@ -454,6 +456,7 @@ export type Database = {
           changes?: string[]
           created_at?: string
           id?: string
+          is_announcement?: boolean
           is_published?: boolean
           published_at?: string | null
           site_visible?: boolean

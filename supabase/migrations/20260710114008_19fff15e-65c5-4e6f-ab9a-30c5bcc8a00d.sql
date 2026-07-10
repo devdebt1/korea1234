@@ -1,0 +1,1 @@
+ALTER TABLE public.pending_changelogs ADD COLUMN IF NOT EXISTS is_announcement boolean NOT NULL DEFAULT false;
