@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, Rocket, Wrench, Sparkles, RefreshCw, Check, Clock, Trash2, Globe } from "lucide-react";
+import { Send, Rocket, Wrench, Sparkles, RefreshCw, Check, Clock, Trash2, Globe, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -31,6 +31,7 @@ interface PendingChangelog {
   published_at: string | null;
   created_at: string;
   site_visible: boolean;
+  is_announcement?: boolean;
 }
 
 export const ChangelogPoster = () => {
@@ -92,6 +93,25 @@ export const ChangelogPoster = () => {
     },
     onError: (err: any) => {
       toast.error(err.message || "Failed to publish to site");
+    },
+  });
+
+  const announceMutation = useMutation({
+    mutationFn: async (changelog: PendingChangelog) => {
+      const next = !changelog.is_announcement;
+      const { error } = await supabase
+        .from("pending_changelogs")
+        .update({ is_announcement: next, site_visible: next ? true : changelog.site_visible })
+        .eq("id", changelog.id);
+      if (error) throw error;
+      return next;
+    },
+    onSuccess: (next) => {
+      toast.success(next ? "Announcing to all users!" : "Announcement cleared");
+      queryClient.invalidateQueries({ queryKey: ["pending-changelogs"] });
+    },
+    onError: (err: any) => {
+      toast.error(err.message || "Failed to toggle announcement");
     },
   });
 
@@ -183,33 +203,48 @@ export const ChangelogPoster = () => {
                   </div>
 
                   {/* Publish buttons */}
-                  <div className="p-3 flex gap-2">
+                  <div className="p-3 space-y-2">
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => sitePublishMutation.mutate(cl)}
+                        disabled={cl.site_visible || sitePublishMutation.isPending}
+                        variant={cl.site_visible ? "secondary" : "outline"}
+                        className="flex-1 gap-2 rounded-lg"
+                        size="sm"
+                      >
+                        {cl.site_visible ? (
+                          <Check className="h-4 w-4 text-emerald-400" />
+                        ) : (
+                          <Globe className="h-4 w-4" />
+                        )}
+                        {cl.site_visible ? "On Site" : "Publish to Site"}
+                      </Button>
+                      <Button
+                        onClick={() => publishMutation.mutate(cl)}
+                        disabled={isPublishing}
+                        className="flex-1 gap-2 rounded-lg"
+                        size="sm"
+                      >
+                        {isPublishing ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground" />
+                        ) : (
+                          <Send className="h-4 w-4" />
+                        )}
+                        {isPublishing ? "..." : "Discord"}
+                      </Button>
+                    </div>
                     <Button
-                      onClick={() => sitePublishMutation.mutate(cl)}
-                      disabled={cl.site_visible || sitePublishMutation.isPending}
-                      variant={cl.site_visible ? "secondary" : "outline"}
-                      className="flex-1 gap-2 rounded-lg"
+                      onClick={() => announceMutation.mutate(cl)}
+                      disabled={announceMutation.isPending}
+                      variant={cl.is_announcement ? "default" : "outline"}
+                      className={cn(
+                        "w-full gap-2 rounded-lg",
+                        cl.is_announcement && "bg-primary/90 hover:bg-primary"
+                      )}
                       size="sm"
                     >
-                      {cl.site_visible ? (
-                        <Check className="h-4 w-4 text-emerald-400" />
-                      ) : (
-                        <Globe className="h-4 w-4" />
-                      )}
-                      {cl.site_visible ? "On Site" : "Publish to Site"}
-                    </Button>
-                    <Button
-                      onClick={() => publishMutation.mutate(cl)}
-                      disabled={isPublishing}
-                      className="flex-1 gap-2 rounded-lg"
-                      size="sm"
-                    >
-                      {isPublishing ? (
-                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground" />
-                      ) : (
-                        <Send className="h-4 w-4" />
-                      )}
-                      {isPublishing ? "..." : "Discord"}
+                      <Megaphone className="h-4 w-4" />
+                      {cl.is_announcement ? "Announcing — click to stop" : "Announce as Popup"}
                     </Button>
                   </div>
                 </div>
