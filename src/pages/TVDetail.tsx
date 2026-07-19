@@ -30,6 +30,7 @@ import { VideoPlayerRevamped } from "@/components/VideoPlayerRevamped";
 import { AgeVerificationDialog } from "@/components/AgeVerificationDialog";
 import { CommentsSection } from "@/components/CommentsSection";
 import { PageTransition } from "@/components/PageTransition";
+import { EpisodeCountdown } from "@/components/EpisodeCountdown";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
