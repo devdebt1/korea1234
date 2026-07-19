@@ -407,6 +407,17 @@ const TVDetail = () => {
                 )}
               </motion.div>
 
+              {(tvShow as any).next_episode_to_air?.air_date && (
+                <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={2.7} className="max-w-md">
+                  <EpisodeCountdown
+                    airDate={(tvShow as any).next_episode_to_air.air_date}
+                    episodeNumber={(tvShow as any).next_episode_to_air.episode_number}
+                    seasonNumber={(tvShow as any).next_episode_to_air.season_number}
+                    name={(tvShow as any).next_episode_to_air.name}
+                  />
+                </motion.div>
+              )}
+
               {/* Genres */}
               <motion.div className="flex flex-wrap gap-2" variants={fadeUp} initial="hidden" animate="visible" custom={3}>
                 {tvShow.genres.map((genre) => (
