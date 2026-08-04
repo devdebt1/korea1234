@@ -61,7 +61,7 @@ const App = () => (
           <Route path="/cookies" element={<CookiePolicy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </HashRouter>
+      </BrowserRouter>
       <InstallAppBanner />
       <WhatsNewDialog />
     </TooltipProvider>
