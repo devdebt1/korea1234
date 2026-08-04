@@ -118,7 +118,7 @@ export const SharedWatchlists = () => {
   });
 
   const copyInviteLink = (id: string) => {
-    navigator.clipboard.writeText(`${window.location.origin}/#/shared-list/${id}`);
+    navigator.clipboard.writeText(`${window.location.origin}/shared-list/${id}`);
     toast.success("Invite link copied!");
   };
 

@@ -203,7 +203,7 @@ const WatchParty = () => {
   };
 
   const copyInviteLink = () => {
-    const link = `${window.location.origin}/#/party?code=${party?.invite_code}`;
+    const link = `${window.location.origin}/party?code=${party?.invite_code}`;
     navigator.clipboard.writeText(link);
     toast.success("Invite link copied!");
   };
