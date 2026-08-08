@@ -1,41 +1,25 @@
-# Only show titles that actually play
+# Streaming Service Credits Tab
 
-Goal: a title (movie, show, or single episode) should only appear in the catalog if a playback source responds for it. If someone reaches an unplayable title directly (link, search, bookmark), show a clear "not available — source failed" state instead of a dead player.
+Add a tab on every movie and series detail page showing which streaming services the title comes from, purely as attribution — no outbound links, no playback changes.
 
-## How it works
+## What the user sees
 
-A small availability service checks each title against the configured playback providers and caches the result. The UI reads that cache.
+- On a series page: a new "Where to Watch" tab next to Cast / Seasons / Reviews.
+- On a movie page: the same section, added as a tab group alongside the existing Cast and Reviews blocks.
+- Inside the tab: service logos with names (Netflix, Kocowa, Viki, Disney+, etc.), grouped by how the service offers the title (Subscription, Rent, Buy, Free with ads).
+- A region selector so the user can check credits for their own country (defaults to US, with a handful of common regions).
+- Small attribution line: "Availability data provided by JustWatch via TMDB."
+- Empty state when TMDB has no provider data for that title: "No service credits available for this title."
 
-```text
-TMDB list  ->  availability cache  ->  filtered rows/grids
-                     ^
-                     |
-            availability checker (edge function)
-            probes provider URL per title/episode
-            caches ok / failed + timestamp
-```
+## Data source
 
-- Cache lives in a new `content_availability` table keyed by `content_type` + `tmdb_id` + optional `season`/`episode`, storing status (`available`, `unavailable`, `unknown`), which provider answered, and when it was last checked.
-- Results expire after ~24h so titles that come back online reappear automatically.
-- Checks are batched: a list page asks for availability of the ~20 IDs it just fetched, in one call.
+TMDB's watch-providers data, fetched through the existing TMDB proxy function. No new backend tables, no new secrets, no scraping.
 
-## Behaviour
+## Technical notes
 
-1. **Home rows, hubs, Western, K-Drama, search results, downloads**: titles with a cached `unavailable` status are dropped. `unknown` titles stay visible (optimistic) and get checked in the background; once marked unavailable they disappear on the next load. This avoids empty pages on first visit while the cache warms.
-2. **Movie / TV detail page**: if the title is `unavailable`, the player area is replaced by a message — "This title isn't available right now: the playback source failed for it" — plus the existing "Official Watch Options" link and a Retry button that forces a fresh check.
-3. **Episode list on a show**: episodes that fail their check are marked with a muted "unavailable" tag and are not clickable.
-4. **Runtime failures still count**: when the player itself fails all sources (existing 10s fallback + `useServerHealth`), the client reports it, which flips that title/episode to `unavailable` so other users stop seeing it.
-
-## Honest limitations
-
-Providers block cross-origin inspection of their embeds, so a check can only confirm the provider returns a real page for that ID — not that the video plays end to end. Combined with the runtime failure reports (point 4), the false-positive rate drops quickly as people use the site, but day-one filtering will not be perfect.
-
-## Technical work
-
-- Migration: `content_availability` table with GRANTs (`select` for anon/authenticated, writes only via service role / edge function) and an index on the lookup key.
-- New edge function `check-availability`: accepts a batch of `{content_type, tmdb_id, season?, episode?}`, probes each provider template in `EMBED_SERVERS` order (short timeout, status + response-shape check), upserts results, returns the map. Validates input with Zod; rate-limited by batch size.
-- New edge function endpoint (same function, `report_failure` action) for client-reported playback failures, requiring an authenticated user.
-- New hook `src/hooks/useAvailability.ts`: batch lookup with React Query caching, plus `filterAvailable(items)` helper.
-- Wire the filter into `MovieCarousel` consumers (`Index`, `KDrama`, `Western`, `Hubs`, `Trending`, `Search`, `Movies`, `GenreDetail`) via a shared helper so behaviour is identical everywhere.
-- `MovieDetail.tsx` / `TVDetail.tsx`: unavailable state + retry; episode-level tagging in the TV episode picker.
-- `VideoPlayerRevamped.tsx`: on exhausting all sources, call the report endpoint once.
+- `src/lib/tmdb.ts`: add a `WatchProvider` / `WatchProvidersResponse` type and a `fetchWatchProviders(mediaType, id)` helper that calls `tmdbFetch('/movie/{id}/watch/providers')` or `/tv/{id}/watch/providers`. The response is keyed by country code, so the helper returns the full map and the component picks the region.
+- New component `src/components/WatchProvidersPanel.tsx`: takes `contentId` and `contentType`, uses `useQuery` (key `["watch-providers", type, id]`), renders logo grid via existing `getImageUrl(logo_path, "w200")`, region `Select` from shadcn, and the grouped sections (`flatrate`, `free`, `ads`, `rent`, `buy`).
+- `src/pages/TVDetail.tsx`: add a `TabsTrigger`/`TabsContent` pair with value `providers`, matching the existing trigger styling.
+- `src/pages/MovieDetail.tsx`: this page has no Tabs yet — wrap the Cast, Reviews and new Services sections in a `Tabs` block using the same styling as TVDetail so both pages look consistent.
+- Styling stays on existing tokens (`bg-card/50`, `border-border/30`, primary accent for active tab). No hardcoded colors.
+- Logos render inside rounded containers on a neutral surface so light-on-light brand marks stay legible.
