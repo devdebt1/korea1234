@@ -653,6 +653,11 @@ const TVDetail = () => {
                 </div>
               </TabsContent>
 
+              <TabsContent value="services">
+                <WatchProvidersPanel contentId={tvId} contentType="tv" />
+              </TabsContent>
+
+
               <TabsContent value="reviews" className="space-y-8">
                 <TMDBReviews contentId={tvId} contentType="tv" />
                 <div className="border-t border-border/30 pt-8">
