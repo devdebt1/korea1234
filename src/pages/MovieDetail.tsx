@@ -16,6 +16,8 @@ import { MovieCarousel } from "@/components/MovieCarousel";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { ReviewSection } from "@/components/ReviewSection";
 import { TMDBReviews } from "@/components/TMDBReviews";
+import { WatchProvidersPanel } from "@/components/WatchProvidersPanel";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import { VideoPlayerRevamped } from "@/components/VideoPlayerRevamped";
 import { CommentsSection } from "@/components/CommentsSection";
