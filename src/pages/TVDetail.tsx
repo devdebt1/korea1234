@@ -25,6 +25,7 @@ import { MovieCarousel } from "@/components/MovieCarousel";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { ReviewSection } from "@/components/ReviewSection";
 import { TMDBReviews } from "@/components/TMDBReviews";
+import { WatchProvidersPanel } from "@/components/WatchProvidersPanel";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import { VideoPlayerRevamped } from "@/components/VideoPlayerRevamped";
 import { AgeVerificationDialog } from "@/components/AgeVerificationDialog";
