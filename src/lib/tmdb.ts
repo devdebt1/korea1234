@@ -363,6 +363,36 @@ export const fetchTVDetails = async (tvId: number): Promise<TVDetails> => {
   });
 };
 
+export interface WatchProvider {
+  provider_id: number;
+  provider_name: string;
+  logo_path: string | null;
+  display_priority?: number;
+}
+
+export interface WatchProviderRegion {
+  link?: string;
+  flatrate?: WatchProvider[];
+  free?: WatchProvider[];
+  ads?: WatchProvider[];
+  rent?: WatchProvider[];
+  buy?: WatchProvider[];
+}
+
+export interface WatchProvidersResponse {
+  id: number;
+  results: Record<string, WatchProviderRegion>;
+}
+
+export const fetchWatchProviders = async (
+  mediaType: "movie" | "tv",
+  id: number
+): Promise<WatchProvidersResponse> => {
+  return tmdbFetch<WatchProvidersResponse>(`/${mediaType}/${id}/watch/providers`);
+};
+
+
+
 // Check if TV show has 18+ content rating
 export const isTVAdultRated = (tvShow: TVDetails): boolean => {
   if (!tvShow.content_ratings?.results) return false;
