@@ -288,44 +288,60 @@ const MovieDetail = () => {
             </div>
           </section>
 
-          {/* Cast */}
-          {cast.length > 0 && (
-            <section className="container mx-auto px-4 md:px-8 lg:px-12 mt-2">
-              <h2 className="font-display text-2xl font-black mb-5">Cast</h2>
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                {cast.map((p) => (
-                  <div key={p.id} className="text-center">
-                    <div className="aspect-square rounded-full overflow-hidden bg-card/50 border border-border/30 mb-2">
-                      {p.profile_path ? (
-                        <img
-                          src={getImageUrl(p.profile_path, "w200")}
-                          alt={p.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">—</div>
-                      )}
-                    </div>
-                    <p className="text-xs font-medium line-clamp-1">{p.name}</p>
-                    <p className="text-[10px] text-muted-foreground line-clamp-1">{p.character}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+          {/* Details tabs */}
+          <section className="container mx-auto px-4 md:px-8 lg:px-12 mt-2">
+            <Tabs defaultValue={cast.length > 0 ? "cast" : "services"} className="space-y-8">
+              <TabsList className="bg-card/50 inline-flex h-12 p-1 rounded-lg border border-border/30">
+                {cast.length > 0 && (
+                  <TabsTrigger value="cast" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Cast</TabsTrigger>
+                )}
+                <TabsTrigger value="services" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Services</TabsTrigger>
+                <TabsTrigger value="reviews" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Reviews</TabsTrigger>
+              </TabsList>
 
-          {/* Reviews */}
-          <section className="container mx-auto px-4 md:px-8 lg:px-12 mt-12 space-y-6">
-            <h2 className="font-display text-2xl font-black">Reviews</h2>
-            <TMDBReviews contentId={movieId} contentType="movie" />
-            <div className="border-t border-border/30 pt-6">
-              <ReviewSection
-                contentId={movieId}
-                contentType="movie"
-                isAuthenticated={isAuthenticated}
-              />
-            </div>
+              {cast.length > 0 && (
+                <TabsContent value="cast" className="space-y-5">
+                  <h2 className="font-display text-2xl font-black">Cast</h2>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                    {cast.map((p) => (
+                      <div key={p.id} className="text-center">
+                        <div className="aspect-square rounded-full overflow-hidden bg-card/50 border border-border/30 mb-2">
+                          {p.profile_path ? (
+                            <img
+                              src={getImageUrl(p.profile_path, "w200")}
+                              alt={p.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">—</div>
+                          )}
+                        </div>
+                        <p className="text-xs font-medium line-clamp-1">{p.name}</p>
+                        <p className="text-[10px] text-muted-foreground line-clamp-1">{p.character}</p>
+                      </div>
+                    ))}
+                  </div>
+                </TabsContent>
+              )}
+
+              <TabsContent value="services">
+                <WatchProvidersPanel contentId={movieId} contentType="movie" />
+              </TabsContent>
+
+              <TabsContent value="reviews" className="space-y-6">
+                <h2 className="font-display text-2xl font-black">Reviews</h2>
+                <TMDBReviews contentId={movieId} contentType="movie" />
+                <div className="border-t border-border/30 pt-6">
+                  <ReviewSection
+                    contentId={movieId}
+                    contentType="movie"
+                    isAuthenticated={isAuthenticated}
+                  />
+                </div>
+              </TabsContent>
+            </Tabs>
           </section>
+
 
           {/* Comments */}
           <section className="container mx-auto px-4 md:px-8 lg:px-12 mt-10">
