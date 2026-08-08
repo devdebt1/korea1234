@@ -25,6 +25,7 @@ import { MovieCarousel } from "@/components/MovieCarousel";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { ReviewSection } from "@/components/ReviewSection";
 import { TMDBReviews } from "@/components/TMDBReviews";
+import { WatchProvidersPanel } from "@/components/WatchProvidersPanel";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import { VideoPlayerRevamped } from "@/components/VideoPlayerRevamped";
 import { AgeVerificationDialog } from "@/components/AgeVerificationDialog";
@@ -563,8 +564,10 @@ const TVDetail = () => {
               <TabsList className="bg-card/50 inline-flex h-12 p-1 rounded-lg border border-border/30">
                 <TabsTrigger value="cast" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Cast</TabsTrigger>
                 <TabsTrigger value="seasons" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Seasons</TabsTrigger>
+                <TabsTrigger value="services" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Services</TabsTrigger>
                 <TabsTrigger value="reviews" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Reviews</TabsTrigger>
               </TabsList>
+
 
               <TabsContent value="cast" className="space-y-8">
                 <h2 className="text-2xl font-bold font-display">Top Cast</h2>
@@ -650,6 +653,11 @@ const TVDetail = () => {
                   ))}
                 </div>
               </TabsContent>
+
+              <TabsContent value="services">
+                <WatchProvidersPanel contentId={tvId} contentType="tv" />
+              </TabsContent>
+
 
               <TabsContent value="reviews" className="space-y-8">
                 <TMDBReviews contentId={tvId} contentType="tv" />
