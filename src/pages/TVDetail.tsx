@@ -563,8 +563,10 @@ const TVDetail = () => {
               <TabsList className="bg-card/50 inline-flex h-12 p-1 rounded-lg border border-border/30">
                 <TabsTrigger value="cast" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Cast</TabsTrigger>
                 <TabsTrigger value="seasons" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Seasons</TabsTrigger>
+                <TabsTrigger value="services" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Services</TabsTrigger>
                 <TabsTrigger value="reviews" className="px-6 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Reviews</TabsTrigger>
               </TabsList>
+
 
               <TabsContent value="cast" className="space-y-8">
                 <h2 className="text-2xl font-bold font-display">Top Cast</h2>
