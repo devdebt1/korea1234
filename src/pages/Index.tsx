@@ -10,6 +10,8 @@ import { fetchKDramas, fetchKMovies } from "@/lib/tmdb";
 import { getContinueWatching, WatchProgress, removeWatchProgress } from "@/lib/watchHistory";
 import { useWatchHistory } from "@/hooks/useWatchHistory";
 import { Movie } from "@/lib/tmdb";
+import { UpcomingReleases } from "@/components/home/UpcomingReleases";
+import { releaseDate } from "@/lib/homeReleases";
 
 const Index = () => {
   const [continueWatching, setContinueWatching] = useState<WatchProgress[]>([]);
@@ -36,40 +38,52 @@ const Index = () => {
   }, [getHistory]);
 
   const { data: trending, isLoading } = useQuery({
-    queryKey: ["kdrama-home", "trending"],
-    queryFn: () => fetchKDramas("popularity.desc"),
+    queryKey: ["kdrama-home", "recent", "trending"],
+    queryFn: () => fetchKDramas("popularity.desc", 1, undefined, "recent"),
   });
   const { data: latest } = useQuery({
-    queryKey: ["kdrama-home", "latest"],
-    queryFn: () => fetchKDramas("first_air_date.desc"),
+    queryKey: ["kdrama-home", "recent", "latest"],
+    queryFn: () => fetchKDramas("first_air_date.desc", 1, undefined, "recent"),
   });
   const { data: originals } = useQuery({
-    queryKey: ["kdrama-home", "originals"],
-    queryFn: () => fetchKDramas("vote_average.desc"),
+    queryKey: ["kdrama-home", "recent", "originals"],
+    queryFn: () => fetchKDramas("vote_average.desc", 1, undefined, "recent"),
   });
   const { data: romance } = useQuery({
-    queryKey: ["kdrama-home", "romance"],
-    queryFn: () => fetchKDramas("popularity.desc", 1, "10749"),
+    queryKey: ["kdrama-home", "recent", "romance"],
+    queryFn: () => fetchKDramas("popularity.desc", 1, "10749", "recent"),
   });
   const { data: thriller } = useQuery({
-    queryKey: ["kdrama-home", "thriller"],
-    queryFn: () => fetchKDramas("popularity.desc", 1, "9648,80"),
+    queryKey: ["kdrama-home", "recent", "thriller"],
+    queryFn: () => fetchKDramas("popularity.desc", 1, "9648,80", "recent"),
   });
   const { data: comedy } = useQuery({
-    queryKey: ["kdrama-home", "comedy"],
-    queryFn: () => fetchKDramas("popularity.desc", 1, "35"),
+    queryKey: ["kdrama-home", "recent", "comedy"],
+    queryFn: () => fetchKDramas("popularity.desc", 1, "35", "recent"),
   });
   const { data: kmovies } = useQuery({
-    queryKey: ["kdrama-home", "movies"],
-    queryFn: () => fetchKMovies("popularity.desc"),
+    queryKey: ["kdrama-home", "recent", "movies"],
+    queryFn: () => fetchKMovies("popularity.desc", 1, "recent"),
   });
   const { data: variety } = useQuery({
-    queryKey: ["kdrama-home", "variety"],
-    queryFn: () => fetchKDramas("popularity.desc", 1, "10764"),
+    queryKey: ["kdrama-home", "recent", "variety"],
+    queryFn: () => fetchKDramas("popularity.desc", 1, "10764", "recent"),
   });
   const { data: topRated } = useQuery({
-    queryKey: ["kdrama-home", "top"],
-    queryFn: () => fetchKDramas("vote_count.desc"),
+    queryKey: ["kdrama-home", "recent", "top"],
+    queryFn: () => fetchKDramas("vote_count.desc", 1, undefined, "recent"),
+  });
+  const { data: upcoming } = useQuery({
+    queryKey: ["kdrama-home", "upcoming"],
+    queryFn: async () => {
+      const [series, movies] = await Promise.all([
+        fetchKDramas("first_air_date.asc", 1, undefined, "upcoming"),
+        fetchKMovies("primary_release_date.asc", 1, "upcoming"),
+      ]);
+      return [...series.results, ...movies.results]
+        .sort((a, b) => releaseDate(a).localeCompare(releaseDate(b)))
+        .slice(0, 20);
+    },
   });
 
   const cwMovies: Movie[] = continueWatching
@@ -127,13 +141,14 @@ const Index = () => {
           )}
 
           {trending?.results && (
-            <MovieCarousel title="Trending K-Dramas" movies={trending.results} linkTo="/kdrama" />
+            <MovieCarousel title="Trending New K-Dramas" movies={trending.results} linkTo="/kdrama" />
           )}
           {latest?.results && (
-            <MovieCarousel title="Latest Episodes" movies={latest.results} linkTo="/kdrama" />
+            <MovieCarousel title="New Premieres" movies={latest.results} linkTo="/kdrama" />
           )}
+          {upcoming && <UpcomingReleases movies={upcoming} />}
           {originals?.results && (
-            <MovieCarousel title="Originals & Exclusives" movies={originals.results} linkTo="/kdrama" />
+            <MovieCarousel title="Highly Rated New Series" movies={originals.results} linkTo="/kdrama" />
           )}
           {romance?.results && (
             <MovieCarousel title="Romance" movies={romance.results} linkTo="/kdrama" />
