@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { releaseBounds, selectHomeReleases, type ReleaseWindow } from "./homeReleases";
 
 const IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
 
@@ -537,7 +538,8 @@ export const discoverTV = async (params: {
 export const fetchKDramas = async (
   sortBy: string = "popularity.desc",
   page = 1,
-  extraGenres?: string
+  extraGenres?: string,
+  releaseWindow?: ReleaseWindow
 ): Promise<MoviesResponse> => {
   const params: Record<string, string> = {
     language: "en-US",
@@ -547,30 +549,45 @@ export const fetchKDramas = async (
     with_original_language: "ko",
   };
   if (extraGenres) params.with_genres = extraGenres;
+  if (releaseWindow) {
+    const { from, to } = releaseBounds(releaseWindow);
+    params["first_air_date.gte"] = from;
+    params["first_air_date.lte"] = to;
+    params.include_null_first_air_dates = "false";
+  }
   const data = await tmdbFetch<any>("/discover/tv", params);
+  const results: Movie[] = data.results.map((item: any) => ({
+    ...item,
+    title: item.name,
+    release_date: item.first_air_date,
+    media_type: "tv" as const,
+  }));
   return {
     ...data,
-    results: data.results.map((item: any) => ({
-      ...item,
-      title: item.name,
-      release_date: item.first_air_date,
-      media_type: "tv" as const,
-    })),
+    results: releaseWindow ? selectHomeReleases(results, releaseWindow) : results,
   };
 };
 
 // K-movies (Korean cinema)
 export const fetchKMovies = async (
   sortBy: string = "popularity.desc",
-  page = 1
+  page = 1,
+  releaseWindow?: ReleaseWindow
 ): Promise<MoviesResponse> => {
-  return tmdbFetch<MoviesResponse>("/discover/movie", {
+  const params: Record<string, string> = {
     language: "en-US",
     page: String(page),
     sort_by: sortBy,
     with_origin_country: "KR",
     with_original_language: "ko",
-  });
+  };
+  if (releaseWindow) {
+    const { from, to } = releaseBounds(releaseWindow);
+    params["primary_release_date.gte"] = from;
+    params["primary_release_date.lte"] = to;
+  }
+  const data = await tmdbFetch<MoviesResponse>("/discover/movie", params);
+  return { ...data, results: releaseWindow ? selectHomeReleases(data.results, releaseWindow) : data.results };
 };
 
 // TV Genres
