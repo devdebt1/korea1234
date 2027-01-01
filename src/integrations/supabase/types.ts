@@ -21,6 +21,7 @@ export type Database = {
           description: string
           icon: string
           id: string
+          is_active: boolean
           requirement_type: string
           requirement_value: number
           slug: string
@@ -35,6 +36,7 @@ export type Database = {
           description: string
           icon?: string
           id?: string
+          is_active?: boolean
           requirement_type: string
           requirement_value?: number
           slug: string
@@ -48,6 +50,7 @@ export type Database = {
           description?: string
           icon?: string
           id?: string
+          is_active?: boolean
           requirement_type?: string
           requirement_value?: number
           slug?: string
@@ -1197,6 +1200,14 @@ export type Database = {
           display_name: string
           level: number
           total_xp: number
+          user_id: string
+        }[]
+      }
+      get_public_follow_counts: {
+        Args: { _user_id: string }
+        Returns: {
+          followers_count: number
+          following_count: number
           user_id: string
         }[]
       }

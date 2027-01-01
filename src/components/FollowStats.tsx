@@ -13,19 +13,19 @@ export const FollowStats = ({ userId }: FollowStatsProps) => {
 
   useEffect(() => {
     const fetchStats = async () => {
-      const [followersResult, followingResult] = await Promise.all([
-        supabase
-          .from('user_follows')
-          .select('*', { count: 'exact', head: true })
-          .eq('following_id', userId),
-        supabase
-          .from('user_follows')
-          .select('*', { count: 'exact', head: true })
-          .eq('follower_id', userId),
-      ]);
+      const { data, error } = await supabase.rpc('get_public_follow_counts', {
+        _user_id: userId,
+      });
 
-      setFollowers(followersResult.count || 0);
-      setFollowing(followingResult.count || 0);
+      if (error) {
+        console.error('Failed to load follow counts', error);
+        setFollowers(0);
+        setFollowing(0);
+      } else {
+        const counts = data?.[0];
+        setFollowers(counts?.followers_count ?? 0);
+        setFollowing(counts?.following_count ?? 0);
+      }
       setLoading(false);
     };
 
