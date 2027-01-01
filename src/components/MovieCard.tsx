@@ -31,23 +31,23 @@ export const MovieCard = ({
   const posterUrl = getImageUrl(movie.poster_path, "w500");
   const imageUrl = posterUrl || backdropUrl;
   const title = movie.title || movie.name || "Unknown";
-  const isTV = movie.media_type === "tv";
+  const isTV = movie.media_type === "tv" || !!movie.name && !movie.title;
   const detailPath = isTV ? `/tv/${movie.id}` : `/movie/${movie.id}`;
 
   const sizeClasses = {
-    default: "w-[150px] sm:w-[170px] md:w-[190px] lg:w-[210px]",
+    default: "w-[150px] sm:w-[170px] md:w-[190px] lg:w-[180px]",
     large: "w-[180px] sm:w-[210px] md:w-[240px] lg:w-[260px]",
     compact: "w-[132px] sm:w-[150px] md:w-[168px]",
   };
 
   return (
-    <div className={cn("flex-shrink-0", sizeClasses[variant])} style={style}>
+    <div className={cn("flex-shrink-0 max-w-full", sizeClasses[variant])} style={style}>
       <Link
         to={detailPath}
         className={cn("group relative block rounded-lg overflow-hidden", className)}
       >
         {/* Poster card */}
-        <div className="aspect-[2/3] relative overflow-hidden rounded-md border border-foreground/10 bg-surface-2 shadow-card">
+        <div className="aspect-[2/3] relative overflow-hidden rounded-lg border border-foreground/5 bg-surface-2">
           {!imageLoaded && (
             <div className="absolute inset-0 bg-muted animate-pulse" />
           )}
@@ -114,7 +114,7 @@ export const MovieCard = ({
 
         {/* Title below */}
         <div className="mt-2 px-0.5">
-          <h3 className="text-sm font-bold line-clamp-2 text-foreground/90 group-hover:text-primary transition-colors leading-tight">
+          <h3 className="text-sm font-medium line-clamp-2 text-foreground/90 group-hover:text-primary transition-colors leading-tight">
             {title}
           </h3>
         </div>

@@ -1,26 +1,3 @@
 import { cn } from "@/lib/utils";
-
-interface LogoProps {
-  className?: string;
-  showText?: boolean;
-  size?: "sm" | "md" | "lg";
-}
-
-export const Logo = ({ className = "", size = "md" }: LogoProps) => {
-  const sizeClasses = {
-    sm: "text-lg",
-    md: "text-xl",
-    lg: "text-3xl",
-  };
-
-  return (
-    <span className={cn("font-display font-black tracking-tight select-none uppercase inline-flex items-baseline", sizeClasses[size], className)}>
-      <span className="text-foreground">Hallyu</span>
-      <span
-        className="ml-0.5 bg-gradient-to-br from-primary via-primary to-primary/60 bg-clip-text text-transparent drop-shadow-[0_0_12px_hsl(var(--primary)/0.55)]"
-      >
-        +
-      </span>
-    </span>
-  );
-};
+interface LogoProps { className?: string; showText?: boolean; size?: "sm" | "md" | "lg"; }
+export const Logo = ({ className, size = "md" }: LogoProps) => <span className={cn("inline-flex items-center gap-1 font-display font-extrabold tracking-tighter select-none", size === "lg" ? "text-4xl" : size === "sm" ? "text-xl" : "text-2xl", className)}><span className="text-primary">#</span><span className="text-foreground">korea1234</span><span className="ml-1 h-1.5 w-1.5 rounded-full bg-primary" /></span>;

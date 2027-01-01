@@ -447,6 +447,45 @@ export type Database = {
         }
         Relationships: []
       }
+      party_voice_signals: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          party_id: string
+          payload: NonNullable<Json>
+          recipient_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          party_id: string
+          payload?: NonNullable<Json>
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          party_id?: string
+          payload?: NonNullable<Json>
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "party_voice_signals_party_id_fkey"
+            columns: ["party_id"]
+            isOneToOne: false
+            referencedRelation: "watch_parties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pending_changelogs: {
         Row: {
           changes: string[]

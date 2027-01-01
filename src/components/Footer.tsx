@@ -1,26 +1,3 @@
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
-import { InstallAppButton } from "./InstallAppButton";
-
-export const Footer = () => {
-  return (
-    <footer className="border-t border-border/50 bg-surface-1 mt-12">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-3">
-          <Logo size="sm" />
-          <nav className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <Link to="/privacy-policy" className="hover:text-foreground transition-colors">Privacy</Link>
-            <Link to="/terms-of-service" className="hover:text-foreground transition-colors">Terms</Link>
-            <Link to="/dmca" className="hover:text-foreground transition-colors">DMCA</Link>
-            <Link to="/changelog" className="hover:text-foreground transition-colors">Changelog</Link>
-          </nav>
-          <div className="flex items-center gap-4">
-            <InstallAppButton variant="outline" className="h-8 text-xs" />
-            <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Flux-UX</p>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
-};
-
+export const Footer = () => <footer className="border-t border-border/60 mt-16 px-5 md:px-10 lg:px-16 py-10"><div className="flex flex-col sm:flex-row justify-between gap-6"><div><Logo size="sm" /><p className="text-xs text-muted-foreground mt-3">Good stories. Great company.</p></div><nav aria-label="Footer" className="flex flex-wrap items-center gap-6 text-xs text-muted-foreground"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/dmca">DMCA</Link><Link to="/changelog">What's new</Link></nav></div><p className="mt-8 text-[10px] text-muted-foreground">© {new Date().getFullYear()} #korea1234 · Discover something worth staying up for.</p></footer>;

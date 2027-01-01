@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, Users, Sparkles } from "lucide-react";
+import { ContinueWatching } from "@/components/home/ContinueWatching";
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/Navbar";
 import { HeroBanner } from "@/components/HeroBanner";
@@ -14,29 +16,6 @@ import { UpcomingReleases } from "@/components/home/UpcomingReleases";
 import { releaseDate } from "@/lib/homeReleases";
 
 const Index = () => {
-  const [continueWatching, setContinueWatching] = useState<WatchProgress[]>([]);
-  const { getHistory } = useWatchHistory();
-
-  useEffect(() => {
-    const progressItems = getContinueWatching();
-    const historyItems = getHistory();
-    const ids = new Set(progressItems.map((p) => p.movieId));
-    const extra: WatchProgress[] = historyItems
-      .filter((h) => !ids.has(h.contentId))
-      .slice(0, 10)
-      .map((h) => ({
-        movieId: h.contentId,
-        title: h.title,
-        posterPath: h.posterPath,
-        backdropPath: null,
-        progress: 0,
-        currentTime: 0,
-        duration: 0,
-        lastWatched: h.lastWatched,
-      }));
-    setContinueWatching([...progressItems, ...extra].slice(0, 15));
-  }, [getHistory]);
-
   const { data: trending, isLoading } = useQuery({
     queryKey: ["kdrama-home", "recent", "trending"],
     queryFn: () => fetchKDramas("popularity.desc", 1, undefined, "recent"),
@@ -86,28 +65,6 @@ const Index = () => {
     },
   });
 
-  const cwMovies: Movie[] = continueWatching
-    .filter((item) => item.posterPath)
-    .map((item) => ({
-      id: item.movieId,
-      title: item.title,
-      poster_path: item.posterPath,
-      backdrop_path: item.backdropPath,
-      overview: "",
-      release_date: "",
-      vote_average: 0,
-      vote_count: 0,
-      genre_ids: [],
-      popularity: 0,
-      adult: false,
-      original_language: "",
-    }));
-
-  const progressData = continueWatching.reduce(
-    (acc, item) => ({ ...acc, [item.movieId]: item.progress }),
-    {} as Record<number, number>
-  );
-
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -126,30 +83,20 @@ const Index = () => {
 
         {trending?.results && <HeroBanner movies={trending.results} />}
 
-        <main className="py-12 space-y-14 -mt-10 relative z-20">
-          {cwMovies.length > 0 && (
-            <MovieCarousel
-              title="Continue Watching"
-              movies={cwMovies}
-              showProgress
-              progressData={progressData}
-              onRemove={(movieId) => {
-                removeWatchProgress(movieId);
-                setContinueWatching((prev) => prev.filter((p) => p.movieId !== movieId));
-              }}
-            />
-          )}
-
+        <main className="pb-8 space-y-10 -mt-4 relative z-20">
+          <ContinueWatching />
+          <div className="px-5 md:px-10 lg:px-16 flex flex-wrap gap-2 items-center"><span className="text-xs text-muted-foreground mr-4">Find your mood</span>{[{label:"All stories",path:"/"},{label:"Romance",path:"/genre/10749"},{label:"Thrillers",path:"/genre/53"},{label:"Comedy",path:"/genre/35"},{label:"Coming soon",path:"/coming-soon"}].map((item,i)=><Link key={item.path} to={item.path} className={i===0 ? "rounded-full bg-primary text-primary-foreground px-5 py-2 text-xs font-semibold" : "rounded-full border border-border px-5 py-2 text-xs text-muted-foreground hover:text-foreground"}>{item.label}</Link>)}</div>
           {trending?.results && (
-            <MovieCarousel title="Trending New K-Dramas" movies={trending.results} linkTo="/kdrama" />
+            <MovieCarousel title="Your next binge" movies={trending.results} linkTo="/kdrama" />
           )}
           {latest?.results && (
-            <MovieCarousel title="New Premieres" movies={latest.results} linkTo="/kdrama" />
+            <MovieCarousel title="Fresh off the screen" movies={latest.results} linkTo="/kdrama" />
           )}
           {upcoming && <UpcomingReleases movies={upcoming} />}
           {originals?.results && (
-            <MovieCarousel title="Highly Rated New Series" movies={originals.results} linkTo="/kdrama" />
+            <MovieCarousel title="Critically acclaimed" movies={originals.results} linkTo="/kdrama" />
           )}
+          <section className="mx-5 md:mx-10 lg:mx-16 rounded-xl border border-primary/20 bg-gradient-to-r from-primary/10 to-card p-7 md:p-10 flex flex-col md:flex-row gap-6 items-start md:items-center justify-between"><div className="flex gap-5"><div className="p-4 rounded-xl bg-primary/10 text-primary"><Users className="h-7 w-7" /></div><div><p className="text-primary text-[10px] uppercase tracking-[.22em] mb-2">Better together</p><h2 className="text-2xl font-display font-bold">Same movie. Your people.</h2><p className="text-sm text-muted-foreground mt-2">Private watch rooms, live chat, and a seat for every friend.</p></div></div><Link to="/parties" className="flex items-center gap-3 whitespace-nowrap bg-primary text-primary-foreground px-5 py-3 rounded-md text-sm font-semibold">Start a watch party<ArrowUpRight className="h-4 w-4" /></Link></section>
           {romance?.results && (
             <MovieCarousel title="Romance" movies={romance.results} linkTo="/kdrama" />
           )}

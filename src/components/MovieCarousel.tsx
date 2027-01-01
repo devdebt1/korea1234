@@ -69,8 +69,8 @@ export const MovieCarousel = ({
     <section className={cn("relative group/carousel", className)}>
       <div className="flex items-end justify-between mb-5 px-5 md:px-10 lg:px-16">
         <div>
-          <span className="mb-2 block h-1 w-9 rounded-full bg-primary" />
-          <h2 className="font-display text-xl md:text-3xl font-black tracking-tight text-foreground">
+          <span className="mb-2 block text-[9px] uppercase tracking-[0.22em] text-primary">THE COLLECTION</span>
+          <h2 className="font-display text-xl md:text-2xl font-bold tracking-tight text-foreground">
             {title}
           </h2>
         </div>
@@ -79,7 +79,7 @@ export const MovieCarousel = ({
             to={linkTo}
             className="inline-flex items-center gap-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors"
           >
-            Explore All
+            View all
             <ChevronRight className="h-3 w-3" />
           </Link>
         )}

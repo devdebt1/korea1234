@@ -1,0 +1,11 @@
+CREATE TABLE public.party_voice_signals (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), party_id uuid NOT NULL REFERENCES public.watch_parties(id) ON DELETE CASCADE, sender_id uuid NOT NULL, recipient_id uuid NOT NULL, kind text NOT NULL CHECK (kind IN ('offer','answer','ice','leave')), payload jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (octet_length(payload::text) < 20000), created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX party_voice_signals_party_idx ON public.party_voice_signals(party_id);
+CREATE INDEX party_voice_signals_sender_idx ON public.party_voice_signals(sender_id);
+CREATE INDEX party_voice_signals_recipient_idx ON public.party_voice_signals(recipient_id,created_at);
+GRANT SELECT,INSERT,DELETE ON public.party_voice_signals TO authenticated;
+GRANT ALL ON public.party_voice_signals TO service_role;
+ALTER TABLE public.party_voice_signals ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Members send voice connections" ON public.party_voice_signals FOR INSERT TO authenticated WITH CHECK (sender_id = (SELECT auth.uid()) AND public.can_access_party(party_id) AND sender_id <> recipient_id AND EXISTS (SELECT 1 FROM public.watch_parties p WHERE p.id = party_id AND (p.host_id = recipient_id OR EXISTS (SELECT 1 FROM public.watch_party_participants m WHERE m.party_id = p.id AND m.user_id = recipient_id AND m.is_active = true))));
+CREATE POLICY "Recipients read current voice connections" ON public.party_voice_signals FOR SELECT TO authenticated USING (recipient_id = (SELECT auth.uid()) AND public.can_access_party(party_id) AND created_at > now() - interval '2 minutes');
+CREATE POLICY "Recipients delete voice connections" ON public.party_voice_signals FOR DELETE TO authenticated USING (recipient_id = (SELECT auth.uid()));
+ALTER PUBLICATION supabase_realtime ADD TABLE public.party_voice_signals;

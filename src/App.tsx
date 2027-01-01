@@ -16,7 +16,9 @@ import Search from "./pages/Search";
 import Downloads from "./pages/Downloads";
 import MovieDetail from "./pages/MovieDetail";
 import TVDetail from "./pages/TVDetail";
-import Profile from "./pages/Profile";
+import Account from "./pages/Account";
+import WatchParties from "./pages/WatchParties";
+import WatchParty from "./pages/WatchParty";
 import Admin from "./pages/Admin";
 import Auth from "./pages/Auth";
 import Changelog from "./pages/Changelog";
@@ -51,7 +53,11 @@ const App = () => (
           <Route path="/downloads" element={<Downloads />} />
           <Route path="/movie/:id" element={<MovieDetail />} />
           <Route path="/tv/:id" element={<TVDetail />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route path="/profile" element={<Account />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/parties" element={<WatchParties />} />
+          <Route path="/party" element={<WatchParty />} />
+          <Route path="/party/:id" element={<WatchParty />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/changelog" element={<Changelog />} />

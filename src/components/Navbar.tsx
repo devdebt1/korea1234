@@ -1,224 +1,37 @@
-import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, User, Menu, X, LogOut, Shield, Compass, Film, Sparkles, Tv, Clapperboard, Download } from "lucide-react";
-import { NotificationBell } from "./NotificationBell";
-import { Logo } from "./Logo";
-import { Button } from "./ui/button";
-import { ThemeToggle } from "./ThemeToggle";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Search, Menu, X, LogOut, User, Users, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { User as SupabaseUser } from "@supabase/supabase-js";
-import { toast } from "sonner";
-
-const navItems = [
-  { label: "K-Drama", href: "/", icon: Sparkles },
-  { label: "Western", href: "/western", icon: Clapperboard },
-  { label: "Live TV", href: "/live-tv", icon: Tv },
-  { label: "Movies", href: "/movies", icon: Film },
-  { label: "Genres", href: "/genres", icon: Compass },
-  { label: "Downloads", href: "/downloads", icon: Download },
-];
-
+import { Logo } from "./Logo";
+import { cn } from "@/lib/utils";
+const links = [{ label: "Discover", href: "/" }, { label: "Movies", href: "/movies" }, { label: "K-drama", href: "/kdrama" }, { label: "Western", href: "/western" }, { label: "Live TV", href: "/live-tv" }];
 export const Navbar = () => {
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [user, setUser] = useState<SupabaseUser | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const navigate = useNavigate();
-  const location = useLocation();
-
+  const [signedIn, setSignedIn] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState(false);
+  const [query, setQuery] = useState("");
+  const location = useLocation(); const navigate = useNavigate();
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        setTimeout(() => checkAdminStatus(session.user.id), 0);
-      } else {
-        setIsAdmin(false);
-      }
-    });
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) checkAdminStatus(session.user.id);
-    });
+    const refresh = async () => { const { data: { user } } = await supabase.auth.getUser(); setSignedIn(!!user); if (user) { const { data } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" }); setAdmin(!!data); } else setAdmin(false); };
+    void refresh();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => { setTimeout(() => void refresh(), 0); });
     return () => subscription.unsubscribe();
   }, []);
-
-  useEffect(() => {
-    if (searchOpen && searchInputRef.current) searchInputRef.current.focus();
-  }, [searchOpen]);
-
-  useEffect(() => {
-    setMobileMenuOpen(false);
-    setSearchOpen(false);
-  }, [location.pathname]);
-
-  const checkAdminStatus = async (userId: string) => {
-    const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin");
-    setIsAdmin(data && data.length > 0);
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchOpen(false);
-      setSearchQuery("");
-    }
-  };
-
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    localStorage.removeItem("activeViewerProfile");
-    toast.success("Signed out successfully");
-    navigate("/");
-  };
-
-  const isActive = (path: string) => location.pathname === path;
-
-  return (
-    <>
-      <nav className="fixed top-0 z-50 w-full border-b border-foreground/10 bg-background/55 backdrop-blur-xl">
-        <div className="w-full px-4 md:px-8 lg:px-12">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <Link to={user ? "/home" : "/"} className="flex-shrink-0">
-              <Logo size="sm" />
-            </Link>
-
-            {/* Desktop nav links */}
-            <div className="hidden md:flex items-center gap-1.5 rounded-full border border-foreground/10 bg-foreground/5 px-1.5 py-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.href}
-                  className={cn(
-                    "flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold transition-colors",
-                    isActive(item.href)
-                      ? "bg-foreground text-background"
-                      : "text-muted-foreground hover:text-foreground hover:bg-foreground/10"
-                  )}
-                >
-                  <item.icon className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-
-            {/* Right side */}
-            <div className="flex items-center gap-1.5">
-              {/* Theme */}
-              <ThemeToggle />
-
-              {/* Search */}
-              <button
-                onClick={() => setSearchOpen(!searchOpen)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-foreground/10 transition-colors"
-              >
-                <Search className="h-4 w-4" />
-                <span className="hidden md:inline">Search</span>
-              </button>
-
-              {user && <NotificationBell />}
-
-              {user ? (
-                <div className="flex items-center gap-0.5">
-                  {isAdmin && (
-                    <Link to="/admin">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" title="Admin">
-                        <Shield className="h-4 w-4 text-primary" />
-                      </Button>
-                    </Link>
-                  )}
-                  <Link to="/profile">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" title="Profile">
-                      <User className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  <Button variant="ghost" size="icon" className="hidden md:flex h-8 w-8" onClick={handleSignOut} title="Sign Out">
-                    <LogOut className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <Link to="/" className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-foreground text-background text-sm font-bold hover:bg-foreground/90 transition-colors">
-                  <User className="h-4 w-4" />
-                  <span className="hidden md:inline">Sign in</span>
-                </Link>
-              )}
-
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 text-muted-foreground hover:text-foreground"
-              >
-                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Search bar */}
-        {searchOpen && (
-          <div className="border-t border-foreground/10 bg-background/90 px-4 md:px-6 py-3 backdrop-blur-xl">
-            <form onSubmit={handleSearch} className="flex items-center gap-2 max-w-lg mx-auto">
-              <Search className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder="Search movies, TV shows..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
-              />
-              <button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(""); }} className="text-muted-foreground hover:text-foreground">
-                <X className="h-4 w-4" />
-              </button>
-            </form>
-          </div>
-        )}
-      </nav>
-
-      {/* Mobile menu */}
-      {mobileMenuOpen && (
-        <>
-          <div className="fixed inset-0 z-[55] bg-background/60 md:hidden" onClick={() => setMobileMenuOpen(false)} />
-          <div className="fixed top-16 right-0 bottom-0 z-[56] w-[70%] max-w-xs bg-background/95 backdrop-blur-xl border-l border-foreground/10 md:hidden overflow-y-auto">
-            <div className="p-3 flex flex-col gap-0.5">
-              {navItems.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-full text-sm font-semibold transition-colors",
-                    isActive(item.href) ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  <item.icon className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              ))}
-              <div className="h-px bg-border/50 my-2" />
-              {user ? (
-                <button
-                  onClick={() => { handleSignOut(); setMobileMenuOpen(false); }}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded text-sm text-muted-foreground hover:text-foreground w-full text-left"
-                >
-                  <LogOut className="h-4 w-4" /> Sign Out
-                </button>
-              ) : (
-                <Link
-                  to="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="mx-2 mt-2 py-2 rounded bg-primary text-primary-foreground font-medium text-center text-sm"
-                >
-                  Sign In
-                </Link>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-    </>
-  );
+  useEffect(() => { setOpen(false); setSearch(false); }, [location.pathname]);
+  return <header className="fixed inset-x-0 top-0 z-50 border-b border-border/40 bg-background/85 backdrop-blur-xl">
+    <nav aria-label="Main navigation" className="flex h-20 items-center justify-between gap-5 px-5 md:px-10 lg:px-16">
+      <Link to="/" aria-label="#korea1234 home"><Logo size="sm" /></Link>
+      <div className="hidden lg:flex h-full items-center gap-7">{links.map(l => <Link key={l.href} to={l.href} className={cn("relative flex h-full items-center text-sm font-medium transition-colors", location.pathname === l.href ? "text-foreground after:absolute after:bottom-0 after:inset-x-0 after:h-0.5 after:bg-primary" : "text-muted-foreground hover:text-foreground")}>{l.label}</Link>)}</div>
+      <div className="flex items-center gap-3 md:gap-5">
+        <button aria-label="Search titles" onClick={() => setSearch(!search)} className="text-muted-foreground hover:text-foreground"><Search className="h-5 w-5" /></button>
+        <Link to="/parties" className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><Users className="h-4 w-4" /><span className="hidden xl:inline">Watch together</span></Link>
+        {admin && <Link to="/admin" aria-label="Admin"><Shield className="h-4 w-4 text-primary" /></Link>}
+        <Link to={signedIn ? "/account" : "/auth"} className="inline-flex items-center gap-2 rounded-md bg-secondary px-3 py-2 text-xs font-semibold hover:bg-accent"><User className="h-4 w-4" />{signedIn ? "My library" : "Sign in"}</Link>
+        <button aria-label="Open menu" className="lg:hidden" onClick={() => setOpen(!open)}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+      </div>
+    </nav>
+    {search && <form className="flex items-center gap-3 border-t border-border px-5 py-4 md:px-16" onSubmit={e => { e.preventDefault(); if (query.trim()) navigate(`/search?q=${encodeURIComponent(query.trim())}`); }}><Search className="h-5 w-5 text-primary" /><input autoFocus aria-label="Search movies and shows" placeholder="Find your next obsession…" value={query} onChange={e => setQuery(e.target.value)} className="flex-1 bg-transparent outline-none text-sm" /><button type="submit" className="text-primary text-sm">Search</button></form>}
+    {open && <div className="border-t border-border bg-background px-5 py-4 space-y-2 lg:hidden">{[...links, { label: "Watch parties", href: "/parties" }, { label: "My library", href: "/account" }].map(l => <Link key={l.href} to={l.href} className="block py-2 text-sm text-muted-foreground">{l.label}</Link>)}{signedIn && <button className="flex items-center gap-2 py-2 text-sm" onClick={async () => { await supabase.auth.signOut(); navigate("/"); }}><LogOut className="h-4 w-4" />Sign out</button>}</div>}
+  </header>;
 };
