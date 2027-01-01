@@ -69,7 +69,11 @@ const WatchParty = () => {
         return data;
       }
       if (inviteCode) {
-        const { data, error } = await supabase.from("watch_parties").select("*").eq("invite_code", inviteCode).eq("is_active", true).single();
+        const { data: partyId, error: joinError } = await supabase.rpc("join_watch_party", {
+          _invite_code: inviteCode,
+        });
+        if (joinError) throw joinError;
+        const { data, error } = await supabase.from("watch_parties").select("*").eq("id", partyId).single();
         if (error) throw error;
         return data;
       }
@@ -164,9 +168,6 @@ const WatchParty = () => {
 
   useEffect(() => {
     if (!party?.id || !userId) return;
-    supabase.from("watch_party_participants")
-      .upsert({ party_id: party.id, user_id: userId, is_active: true }, { onConflict: "party_id,user_id" })
-      .then(() => queryClient.invalidateQueries({ queryKey: ["party-participants", party.id] }));
 
     return () => {
       supabase.from("watch_party_participants")

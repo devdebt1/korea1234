@@ -11,9 +11,8 @@ interface UnlockedAchievement {
 }
 
 export const useAchievementChecker = () => {
-  // Recomputes stats and grants any newly-earned achievements server-side.
-  // Values are authoritative — computed from reviews / comments / watch_progress —
-  // so users cannot fabricate progress via direct API calls.
+  // Recomputes stats and grants newly earned achievements server-side.
+  // Self-reported watch history is statistics-only and never grants rewards.
   const checkAndGrantAchievements = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return [];

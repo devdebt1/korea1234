@@ -55,19 +55,9 @@ export const ChangelogPoster = () => {
     mutationFn: async (changelog: PendingChangelog) => {
       setPublishingId(changelog.id);
       const { error } = await supabase.functions.invoke("discord-changelog", {
-        body: {
-          type: changelog.type,
-          version: changelog.version || undefined,
-          changes: changelog.changes,
-        },
+        body: { changelogId: changelog.id },
       });
       if (error) throw error;
-
-      // Mark as published
-      await supabase
-        .from("pending_changelogs")
-        .update({ is_published: true, published_at: new Date().toISOString() })
-        .eq("id", changelog.id);
     },
     onSuccess: () => {
       toast.success("Changelog published to Discord!");

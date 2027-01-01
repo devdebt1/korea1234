@@ -125,6 +125,7 @@ export type Database = {
           content_type: string
           created_at: string
           id: string
+          is_visible: boolean
           parent_id: string | null
           updated_at: string
           user_id: string
@@ -136,6 +137,7 @@ export type Database = {
           content_type: string
           created_at?: string
           id?: string
+          is_visible?: boolean
           parent_id?: string | null
           updated_at?: string
           user_id: string
@@ -146,6 +148,7 @@ export type Database = {
           content_type?: string
           created_at?: string
           id?: string
+          is_visible?: boolean
           parent_id?: string | null
           updated_at?: string
           user_id?: string
@@ -1191,6 +1194,7 @@ export type Database = {
       }
     }
     Functions: {
+      can_access_party: { Args: { _party_id: string }; Returns: boolean }
       complete_daily_quest: { Args: { _code: string }; Returns: Json }
       get_leaderboard: {
         Args: { _limit?: number; _mode?: string }
@@ -1246,6 +1250,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      join_watch_party: { Args: { _invite_code: string }; Returns: string }
+      progress_daily_quest: {
+        Args: { _code: string; _user_id: string }
+        Returns: Json
+      }
+      record_live_tv_visit: { Args: Record<PropertyKey, never>; Returns: Json }
       sync_user_stats_and_achievements: {
         Args: Record<PropertyKey, never>
         Returns: Json

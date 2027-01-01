@@ -18,12 +18,14 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  // Allow either a cron secret (scheduler) or an authenticated admin
   const cronOk = requireCronSecret(req) === null;
   if (!cronOk) {
     const adminCheck = await requireAdmin(req);
     if (adminCheck instanceof Response) {
-      return new Response(adminCheck.body, { status: adminCheck.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return new Response(adminCheck.body, {
+        status: adminCheck.status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
   }
 
@@ -37,7 +39,6 @@ Deno.serve(async (req) => {
     }
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
     const { data: pending, error } = await supabase
       .from("pending_changelogs")
       .select("*")
@@ -53,19 +54,31 @@ Deno.serve(async (req) => {
     }
 
     let published = 0;
-    for (const cl of pending) {
-      const meta = TYPE_META[cl.type] || TYPE_META.update;
-      const changeLines = (cl.changes || []).map((c: string) => `> • ${c}`).join("\n");
+    for (const candidate of pending) {
+      const publishedAt = new Date().toISOString();
+      const { data: changelog, error: claimError } = await supabase
+        .from("pending_changelogs")
+        .update({ is_published: true, published_at: publishedAt })
+        .eq("id", candidate.id)
+        .eq("is_published", false)
+        .select("id, type, version, changes")
+        .maybeSingle();
 
+      if (claimError) throw claimError;
+      if (!changelog) continue;
+
+      const meta = TYPE_META[changelog.type] || TYPE_META.update;
+      const changes = Array.isArray(changelog.changes) ? changelog.changes : [];
+      const changeLines = changes.map((change: string) => `> • ${change}`).join("\n") || "_(no details)_";
       const embed = {
-        title: `${meta.emoji} ${meta.label}${cl.version ? ` — v${cl.version}` : ""}`,
-        description: changeLines || "_(no details)_",
+        title: `${meta.emoji} ${meta.label}${changelog.version ? ` — v${changelog.version}` : ""}`,
+        description: changeLines,
         color: meta.color,
         footer: {
           text: "FLUX-UX Changelog · Auto-published",
           icon_url: "https://flux-ux.lovable.app/favicon.ico",
         },
-        timestamp: new Date().toISOString(),
+        timestamp: publishedAt,
       };
 
       const res = await fetch(WEBHOOK_URL, {
@@ -82,26 +95,27 @@ Deno.serve(async (req) => {
       if (res.ok) {
         await supabase
           .from("pending_changelogs")
-          .update({
-            is_published: true,
-            published_at: new Date().toISOString(),
-            site_visible: true,
-          })
-          .eq("id", cl.id);
+          .update({ site_visible: true })
+          .eq("id", changelog.id);
         published++;
       } else {
         console.error("Discord error", await res.text());
+        await supabase
+          .from("pending_changelogs")
+          .update({ is_published: false, published_at: null })
+          .eq("id", changelog.id)
+          .eq("published_at", publishedAt);
       }
 
-      await new Promise((r) => setTimeout(r, 600));
+      await new Promise((resolve) => setTimeout(resolve, 600));
     }
 
     return new Response(JSON.stringify({ success: true, published }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error(error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Auto-publish failed" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

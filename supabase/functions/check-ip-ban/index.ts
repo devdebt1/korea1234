@@ -12,15 +12,16 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Get client IP from headers
-    // Prioritize Cloudflare's tamper-proof header; fall back to the last (infra-appended)
-    // entry of x-forwarded-for to avoid attacker-controlled spoofing of the first value.
-    const clientIP = req.headers.get('cf-connecting-ip') ||
-                     req.headers.get('x-real-ip') ||
-                     req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ||
-                     'unknown'
+    // Only the platform-provided client address may be used for ban lookups.
+    // Never accept caller-supplied forwarding headers as an arbitrary lookup key.
+    const clientIP = req.headers.get('cf-connecting-ip')
 
-    console.log('Checking IP ban status for:', clientIP)
+    if (!clientIP) {
+      return new Response(
+        JSON.stringify({ isBanned: false }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
 
     // Create Supabase client with service role to bypass RLS
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
@@ -52,7 +53,6 @@ Deno.serve(async (req) => {
             reason: ipBan.reason,
             expiresAt: ipBan.expires_at,
             isPermanent: ipBan.is_permanent,
-            clientIP,
           }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
@@ -84,7 +84,6 @@ Deno.serve(async (req) => {
             reason: ban.reason,
             expiresAt: ban.expires_at,
             isPermanent: ban.is_permanent,
-            clientIP,
           }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
@@ -93,10 +92,7 @@ Deno.serve(async (req) => {
 
     console.log('IP is not banned')
     return new Response(
-      JSON.stringify({
-        isBanned: false,
-        clientIP,
-      }),
+      JSON.stringify({ isBanned: false }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
 

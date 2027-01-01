@@ -14,9 +14,9 @@ const LiveTV = () => {
   const [filter, setFilter] = useState<(typeof DLHD_CATEGORIES)[number]>("All");
   const [isLoading, setIsLoading] = useState(true);
   const [loadIssue, setLoadIssue] = useState(false);
-  const { trackProgress } = useDailyQuests();
+  const { trackLiveTVVisit } = useDailyQuests();
 
-  useEffect(() => { trackProgress("visit_live_tv"); }, [trackProgress]);
+  useEffect(() => { trackLiveTVVisit(); }, [trackLiveTVVisit]);
 
   const channel = DLHD_CHANNELS[idx];
   const filtered = useMemo(

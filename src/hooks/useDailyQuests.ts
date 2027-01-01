@@ -45,35 +45,30 @@ export const useDailyQuests = () => {
 
   useEffect(() => { load(); }, [load]);
 
-  const trackProgress = useCallback(async (code: string, increment = 1) => {
+  const trackLiveTVVisit = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    const quest = quests.find((x) => x.code === code);
+    const quest = quests.find((x) => x.code === 'visit_live_tv');
     if (!quest) return;
-    const current = progress[code];
+    const current = progress.visit_live_tv;
     if (current?.completed) return;
 
-    // Server-side function validates the quest, increments progress, and awards XP.
-    // Client can no longer fabricate quest completion or XP.
-    let remaining = Math.max(1, increment);
-    let lastResp: any = null;
-    while (remaining > 0) {
-      const { data, error } = await supabase.rpc('complete_daily_quest', { _code: code });
-      if (error) {
-        console.error('complete_daily_quest failed', error);
-        break;
-      }
-      lastResp = data;
-      if ((data as any)?.already_completed || (data as any)?.completed) break;
-      remaining -= 1;
+    const { data, error } = await supabase.rpc('record_live_tv_visit');
+    if (error) {
+      console.error('record_live_tv_visit failed', error);
+      return;
     }
 
-    const newProgress = Math.min((current?.progress ?? 0) + increment, quest.goal);
-    const completed = Boolean((lastResp as any)?.completed) || newProgress >= quest.goal;
-
+    const completed = Boolean((data as any)?.completed || (data as any)?.already_completed);
+    const newProgress = Number((data as any)?.progress ?? (completed ? quest.goal : current?.progress ?? 0));
     setProgress((prev) => ({
       ...prev,
-      [code]: { quest_code: code, progress: newProgress, goal: quest.goal, completed },
+      visit_live_tv: {
+        quest_code: 'visit_live_tv',
+        progress: newProgress,
+        goal: quest.goal,
+        completed,
+      },
     }));
 
     if (completed && !current?.completed) {
@@ -83,5 +78,5 @@ export const useDailyQuests = () => {
     }
   }, [progress, quests]);
 
-  return { quests, progress, loading, trackProgress, refresh: load };
+  return { quests, progress, loading, trackLiveTVVisit, refresh: load };
 };
