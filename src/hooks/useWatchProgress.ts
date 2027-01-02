@@ -17,6 +17,7 @@ export type WatchProgressRow = {
 
 export const useWatchProgress = () => {
   const [items, setItems] = useState<WatchProgressRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -26,11 +27,12 @@ export const useWatchProgress = () => {
       setLoading(false);
       return;
     }
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("watch_progress")
       .select("*")
       .order("updated_at", { ascending: false })
       .limit(20);
+    setError(error ? "Could not load saved playback. Try again." : null);
     setItems((data as WatchProgressRow[]) ?? []);
     setLoading(false);
   }, []);
@@ -39,8 +41,8 @@ export const useWatchProgress = () => {
 
   const upsert = useCallback(async (input: Omit<WatchProgressRow, "id" | "user_id" | "updated_at">) => {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    await supabase.from("watch_progress").upsert(
+    if (!user) return false;
+    const { error } = await supabase.from("watch_progress").upsert(
       {
         user_id: user.id,
         tmdb_id: input.tmdb_id,
@@ -55,12 +57,15 @@ export const useWatchProgress = () => {
       },
       { onConflict: "user_id,tmdb_id,media_type,season,episode" }
     );
+    if (error) throw error;
+    return true;
   }, []);
 
   const remove = useCallback(async (id: string) => {
-    await supabase.from("watch_progress").delete().eq("id", id);
+    const { error } = await supabase.from("watch_progress").delete().eq("id", id);
+    if (error) { setError("Could not remove saved playback. Try again."); return; }
     setItems((prev) => prev.filter((p) => p.id !== id));
   }, []);
 
-  return { items, loading, refresh, upsert, remove };
+  return { items, loading, error, refresh, upsert, remove };
 };

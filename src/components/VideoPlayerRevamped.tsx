@@ -1,3 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useWatchProgress } from "@/hooks/useWatchProgress";
+import { readPlaybackEvent, resumeUrl } from "@/lib/playback";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { 
   X, Maximize, Minimize, ShieldCheck, Server, Captions, 
@@ -25,6 +29,7 @@ interface VideoPlayerProps {
   contentType: "movie" | "tv";
   title: string;
   subtitle?: string;
+  posterPath?: string | null;
   season?: number;
   episode?: number;
   totalEpisodes?: number;
@@ -37,7 +42,7 @@ interface VideoPlayerProps {
 }
 
 export const VideoPlayerRevamped = ({ 
-  contentId, contentType, title, subtitle, season, episode,
+  contentId, contentType, title, subtitle, posterPath, season, episode,
   totalEpisodes, totalSeasons, onClose, onNextEpisode, onPreviousEpisode,
   onEpisodeSelect, onSeasonSelect
 }: VideoPlayerProps) => {
@@ -51,6 +56,22 @@ export const VideoPlayerRevamped = ({
   const [swipeHint, setSwipeHint] = useState<string | null>(null);
   const [loadIssue, setLoadIssue] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const { upsert } = useWatchProgress();
+  const [savedStatus, setSavedStatus] = useState("Sign in to save playback");
+  const { data: saved, isLoading: loadingProgress } = useQuery({
+    queryKey: ["playback-resume", contentId, contentType, season, episode],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      setSavedStatus("Waiting for playback time");
+      let q = supabase.from("watch_progress").select("progress_seconds,duration_seconds").eq("user_id", user.id).eq("tmdb_id", contentId).eq("media_type", contentType);
+      if (contentType === "tv") q = q.eq("season", season || 1).eq("episode", episode || 1);
+      const { data, error } = await q.order("updated_at", { ascending: false }).limit(1).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
   const playerRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const hideControlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -61,8 +82,35 @@ export const VideoPlayerRevamped = ({
 
   const aliveServers = useMemo(() => getAliveServers(EMBED_SERVERS), [getAliveServers]);
   const currentServer = aliveServers.find(s => s.id === selectedServer) || aliveServers[0];
-  const embedUrl = getEmbedUrl(contentId, contentType, season, episode, currentServer.id);
+  const embedUrl = resumeUrl(getEmbedUrl(contentId, contentType, season, episode, currentServer.id), saved && saved.progress_seconds / (saved.duration_seconds || Infinity) < .95 ? saved.progress_seconds : 0);
   const canEmbedCurrentServer = !currentServer.externalOnly;
+
+  useEffect(() => {
+    let pending: ReturnType<typeof readPlaybackEvent> = null;
+    let lastSaved = 0;
+    let saving = false;
+    const save = async () => {
+      if (!pending || saving) return;
+      const value = pending; pending = null; saving = true; lastSaved = Date.now();
+      try {
+        const stored = await upsert({ tmdb_id: contentId, media_type: contentType, season: contentType === "tv" ? season || 1 : 0, episode: contentType === "tv" ? episode || 1 : 0, progress_seconds: value.seconds, duration_seconds: value.duration, title, poster_path: posterPath || null });
+        if (stored) setSavedStatus(`Saved at ${Math.floor(value.seconds / 60)}:${String(value.seconds % 60).padStart(2, "0")}`);
+      } catch { setSavedStatus("Could not save playback — try again"); }
+      finally { saving = false; if (pending) void save(); }
+    };
+    const handle = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow || event.origin !== new URL(embedUrl).origin || event.origin !== "https://vidlink.pro") return;
+      const value = readPlaybackEvent(event.data, { contentId, contentType, season, episode });
+      if (!value) return;
+      pending = value;
+      if (value.event !== "timeupdate" || Date.now() - lastSaved >= 5000) void save();
+    };
+    const flush = () => { void save(); };
+    window.addEventListener("message", handle);
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", flush);
+    return () => { window.removeEventListener("message", handle); window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", flush); void save(); };
+  }, [contentId, contentType, season, episode, title, posterPath, embedUrl, upsert]);
 
   const switchToNextServer = useCallback((markCurrentDead = false) => {
     if (markCurrentDead) reportFailure(currentServer.id);
@@ -130,7 +178,7 @@ export const VideoPlayerRevamped = ({
         setLoadIssue(true);
         switchToNextServer(false);
       }
-    }, 16000);
+    }, 10000);
     return () => { if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current); };
   }, [canEmbedCurrentServer, currentServer.id, isLoading, reloadNonce, switchToNextServer]);
 
@@ -252,6 +300,7 @@ export const VideoPlayerRevamped = ({
             <Button 
               variant="ghost" 
               size="icon" 
+              aria-label="Close player"
               onClick={onClose} 
                 className="h-10 w-10 md:h-12 md:w-12 text-white/90 hover:text-white hover:bg-white/10 rounded-md flex-shrink-0"
             >
@@ -260,6 +309,7 @@ export const VideoPlayerRevamped = ({
             <div className="min-w-0">
               <h2 className="text-base md:text-lg lg:text-xl font-bold text-white truncate font-display">{title}</h2>
               {subtitle && <p className="text-sm text-white/60 truncate">{subtitle}</p>}
+              <p role="status" className="text-xs text-primary">{currentServer.id === "vidlink" ? savedStatus : "This source does not report playback time"}</p>
             </div>
             {adBlockerEnabled && (
               <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/20 border border-primary/25 text-primary text-xs font-medium flex-shrink-0">
@@ -488,8 +538,10 @@ export const VideoPlayerRevamped = ({
           </div>
         )}
 
-        {canEmbedCurrentServer && (
+        {canEmbedCurrentServer && !loadingProgress && (
           <iframe
+            ref={iframeRef}
+            title="Movie playback"
             key={`${selectedServer}-${contentId}-${season}-${episode}-${reloadNonce}`}
             src={embedUrl}
             className={cn(

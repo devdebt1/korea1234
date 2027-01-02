@@ -1,10 +1,12 @@
+import { continueWatching } from "@/lib/playback";
 import { Link } from "react-router-dom";
 import { Play, X, Clock } from "lucide-react";
 import { useWatchProgress } from "@/hooks/useWatchProgress";
 import { getImageUrl } from "@/lib/tmdb";
 export const ContinueWatching = () => {
-  const { items, remove } = useWatchProgress();
-  const active = items.filter(i => i.progress_seconds > 0 && (i.duration_seconds <= 0 || i.progress_seconds / i.duration_seconds < .95));
+  const { items, remove, error, refresh } = useWatchProgress();
+  const active = continueWatching(items);
+  if (error) return <div role="alert" className="px-5 md:px-10 lg:px-16 text-sm text-muted-foreground">{error} <button className="text-primary" onClick={() => void refresh()}>Retry</button></div>;
   if (!active.length) return null;
   return <section className="px-5 md:px-10 lg:px-16"><div className="flex justify-between items-end mb-5"><div><p className="text-[9px] tracking-[.22em] uppercase text-primary mb-2">Right where you left off</p><h2 className="text-2xl font-display font-bold">Continue watching</h2></div><Clock className="h-5 w-5 text-muted-foreground" /></div><div className="flex gap-4 overflow-x-auto hide-scrollbar pb-3">{active.map(i => <div key={i.id} className="w-72 shrink-0 relative rounded-lg overflow-hidden border border-border bg-card"><Link to={`/${i.media_type}/${i.tmdb_id}?play=1&season=${i.season || 1}&episode=${i.episode || 1}&resume=${i.progress_seconds}`} className="block"><div className="h-36 relative"><img src={getImageUrl(i.poster_path, "w500")} alt="" className="w-full h-full object-cover" /><div className="absolute inset-0 bg-background/35 flex items-center justify-center"><span className="p-3 rounded-full bg-primary text-primary-foreground"><Play className="h-5 w-5 fill-current" /></span></div></div><div className="h-0.5 bg-muted"><div className="h-full bg-primary" style={{ width: `${i.duration_seconds ? Math.min(100, i.progress_seconds / i.duration_seconds * 100) : 0}%` }} /></div><div className="p-4"><h3 className="font-semibold text-sm truncate">{i.title || "Continue watching"}</h3><p className="text-xs text-muted-foreground mt-2">{i.media_type === "tv" ? `S${i.season || 1} · E${i.episode || 1} · ` : ""}Resume at {Math.floor(i.progress_seconds / 60)}:{String(i.progress_seconds % 60).padStart(2, "0")}</p></div></Link><button aria-label={`Remove ${i.title || 'title'} from continue watching`} onClick={() => void remove(i.id)} className="absolute top-2 right-2 rounded-full p-1.5 bg-background/80"><X className="h-3 w-3" /></button></div>)}</div></section>;
 };

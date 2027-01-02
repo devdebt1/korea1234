@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
@@ -48,7 +48,6 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/hooks/useFavorites";
-import { useProfile } from "@/hooks/useProfile";
 import { toast } from "sonner";
 
 const fadeUp = {
@@ -63,6 +62,8 @@ const fadeUp = {
 const TVDetail = () => {
   const { id } = useParams<{ id: string }>();
   const tvId = parseInt(id || "0");
+  const [resumeParams, setResumeParams] = useSearchParams();
+  const resumeHandled = useRef("");
   const [isPlaying, setIsPlaying] = useState(false);
   const [showTrailer, setShowTrailer] = useState(false);
   const [selectedSeason, setSelectedSeason] = useState<number | null>(null);
@@ -72,12 +73,8 @@ const TVDetail = () => {
   const [playerKey, setPlayerKey] = useState(0);
   const [previewMuted, setPreviewMuted] = useState(true);
   const [showPreview, setShowPreview] = useState(false);
-  const [discordDialogOpen, setDiscordDialogOpen] = useState(false);
-  const [discordInput, setDiscordInput] = useState("");
-  const [savingDiscord, setSavingDiscord] = useState(false);
 
   const { isFavorited, addFavorite, removeFavorite, userId } = useFavorites();
-  const { profile, updateProfile } = useProfile();
 
   const { data: tvShow, isLoading } = useQuery({
     queryKey: ["tv", tvId],
@@ -149,32 +146,21 @@ const TVDetail = () => {
     if (!tvShow) return;
     if (isFav) {
       removeFavorite.mutate({ tmdb_id: tvShow.id, content_type: "tv" });
-    } else if (!profile?.discord_user_id) {
-      setDiscordInput("");
-      setDiscordDialogOpen(true);
     } else {
       doAddFavoriteTv();
     }
   };
 
-  const handleSaveDiscordAndNotify = async () => {
-    const trimmed = discordInput.trim();
-    if (!trimmed || trimmed.length < 15) {
-      toast.error("Please enter a valid Discord User ID (15+ digits)");
-      return;
-    }
-    setSavingDiscord(true);
-    const success = await updateProfile({ discord_user_id: trimmed });
-    if (success) {
-      supabase.functions.invoke("discord-send-dm", {
-        body: { discord_user_id: trimmed, display_name: profile?.display_name },
-      }).catch(() => {});
-      setDiscordDialogOpen(false);
-      doAddFavoriteTv();
-      toast.success("Discord linked! You'll get DM notifications now 🔔");
-    }
-    setSavingDiscord(false);
-  };
+  useEffect(() => {
+    if (!tvShow || resumeParams.get("play") !== "1" || resumeHandled.current === id) return;
+    resumeHandled.current = id || "";
+    const requestedSeason = Math.max(1, Number(resumeParams.get("season")) || 1);
+    const matchingSeason = tvShow.seasons?.find(s => s.season_number === requestedSeason);
+    setSelectedSeason(matchingSeason?.season_number || 1);
+    setSelectedEpisode(Math.min(Math.max(1, Number(resumeParams.get("episode")) || 1), matchingSeason?.episode_count || 1));
+    if (isAdult) setShowAgeVerification(true); else setIsPlaying(true);
+    setResumeParams(previous => { const next = new URLSearchParams(previous); next.delete("play"); next.delete("resume"); return next; }, { replace: true });
+  }, [tvShow, id, isAdult, resumeParams, setResumeParams]);
 
   const handlePlay = () => {
     if (isAdult) {
@@ -274,6 +260,7 @@ const TVDetail = () => {
             contentId={tvShow.id}
             contentType="tv"
             title={tvShow.name}
+            posterPath={tvShow.poster_path}
             subtitle={`Season ${selectedSeason}, Episode ${selectedEpisode}`}
             season={selectedSeason || 1}
             episode={selectedEpisode}
@@ -693,45 +680,7 @@ const TVDetail = () => {
 
         <Footer />
 
-        {/* Discord ID Dialog */}
-        <Dialog open={discordDialogOpen} onOpenChange={setDiscordDialogOpen}>
-          <DialogContent className="sm:max-w-md bg-card border-border">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <MessageCircle className="h-5 w-5 text-[#5865F2]" />
-                Link Discord for Notifications
-              </DialogTitle>
-              <DialogDescription>
-                Enter your Discord User ID to receive DM alerts when new seasons of this show release.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 pt-2">
-              <Input
-                value={discordInput}
-                onChange={(e) => setDiscordInput(e.target.value)}
-                placeholder="Your Discord User ID (e.g. 123456789012345678)"
-                className="font-mono text-sm"
-                maxLength={20}
-              />
-              <div className="flex items-start gap-2 text-[10px] text-muted-foreground bg-secondary/30 rounded-lg p-2.5">
-                <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
-                <span>Discord → Settings → Advanced → Enable Developer Mode → Right-click your name → Copy User ID</span>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  onClick={handleSaveDiscordAndNotify}
-                  disabled={savingDiscord || !discordInput.trim()}
-                  className="flex-1 bg-[#5865F2] hover:bg-[#4752C4] text-white"
-                >
-                  {savingDiscord ? "Saving..." : "Save & Notify Me"}
-                </Button>
-                <Button variant="ghost" onClick={() => { setDiscordDialogOpen(false); doAddFavoriteTv(); }} className="text-muted-foreground">
-                  Skip
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+
       </div>
     </PageTransition>
   );

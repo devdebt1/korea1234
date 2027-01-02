@@ -1,3 +1,4 @@
+import { usePartyVoice } from "@/hooks/usePartyVoice";
 import { useState, useEffect, useRef } from "react";
 import { getEmbedUrl, EMBED_SERVERS, searchMulti, getImageUrl } from "@/lib/tmdb";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import {
   Users, Send, Play, Crown, LogOut, MessageSquare,
-  Link as LinkIcon, PartyPopper, Sparkles, Search, Server, Film,
+  Link as LinkIcon, PartyPopper, Sparkles, Search, Server, Film, Mic, MicOff, Headphones,
 } from "lucide-react";
 
 const REACTIONS = ["🎬", "😂", "😱", "🔥", "❤️", "👏", "😮", "💀"];
@@ -79,7 +80,8 @@ const WatchParty = () => {
       }
       return null;
     },
-    enabled: !!(id || inviteCode),
+    enabled: !!userId && !!(id || inviteCode),
+    retry: false,
   });
 
   const { data: participants = [] } = useQuery({
@@ -110,6 +112,8 @@ const WatchParty = () => {
     },
     enabled: movieSearch.length > 2,
   });
+
+  const voice = usePartyVoice(party?.id, userId, [...participants.map(p => p.user_id), ...(party?.host_id ? [party.host_id] : [])]);
 
   const isHost = party?.host_id === userId;
 
@@ -148,11 +152,11 @@ const WatchParty = () => {
   useEffect(() => {
     if (!party?.id) return;
     const channel = supabase
-      .channel(`party-${party.id}`)
+      .channel(`party-${party.id}-${Math.random()}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "watch_party_messages", filter: `party_id=eq.${party.id}` },
         () => queryClient.invalidateQueries({ queryKey: ["party-messages", party.id] })
       )
-      .on("postgres_changes", { event: "*", schema: "public", table: "watch_party_participants", filter: `party_id=eq.${party.id}` },
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "watch_party_participants", filter: `party_id=eq.${party.id}` },
         () => queryClient.invalidateQueries({ queryKey: ["party-participants", party.id] })
       )
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "watch_parties", filter: `id=eq.${party.id}` },
@@ -179,6 +183,7 @@ const WatchParty = () => {
   }, [party?.id, userId]);
 
   const leaveParty = async () => {
+    voice.leave();
     if (!party?.id || !userId) return;
     await supabase.from("watch_party_participants")
       .update({ is_active: false })
@@ -350,8 +355,9 @@ const WatchParty = () => {
               {party.content_id > 0 ? (
                 <div className="aspect-video rounded-lg overflow-hidden border border-border/30">
                   <iframe
+                    title="Party movie playback"
                     key={`${party.content_id}-${party.content_type}-${selectedServer}`}
-                    src={getEmbedUrl(party.content_id, party.content_type as "movie" | "tv", undefined, undefined, selectedServer)}
+                    src={getEmbedUrl(party.content_id, party.content_type as "movie" | "tv", 1, 1, selectedServer)}
                     className="w-full h-full"
                     allowFullScreen
                     allow="autoplay; encrypted-media; picture-in-picture"
@@ -374,6 +380,13 @@ const WatchParty = () => {
                 </div>
               )}
 
+              <Card className="border-primary/20 bg-card">
+                <CardContent className="p-5 space-y-4">
+                  <div className="flex flex-wrap justify-between gap-4 items-center"><div><h2 className="font-display font-bold flex gap-2 items-center"><Headphones className="h-5 w-5 text-primary" /> Party voice</h2><p className="text-xs text-muted-foreground mt-2">{voice.joined ? `${voice.connected} voice connections · ${voice.muted ? "Microphone muted" : "Microphone on"}` : "Microphone stays off until you join. Audio goes to room members only."}</p></div><div className="flex flex-wrap gap-2">{voice.joined ? <><Button variant="outline" onClick={voice.toggleMute}>{voice.muted ? <Mic className="h-4 w-4 mr-2" /> : <MicOff className="h-4 w-4 mr-2" />}{voice.muted ? "Unmute" : "Mute"}</Button><Button variant="secondary" onClick={voice.leave}>Leave voice</Button></> : <Button disabled={voice.joining} onClick={() => void voice.join()}><Mic className="h-4 w-4 mr-2" />{voice.joining ? "Connecting…" : "Join voice"}</Button>}</div></div>
+                  <p className="text-xs text-muted-foreground">Direct voice is available on compatible networks. A relay for restrictive networks is not configured. Playback is controlled individually.</p>
+                  {voice.error && <div role="alert" className="text-sm text-destructive">{voice.error}{voice.joined && <Button variant="outline" size="sm" className="ml-2" onClick={voice.enableAudio}>Enable audio</Button>}</div>}
+                </CardContent>
+              </Card>
               {/* Participants */}
               <Card className="border-border/30 bg-card/50">
                 <CardHeader className="py-3">
@@ -458,7 +471,7 @@ const WatchParty = () => {
                       placeholder="Say something..."
                        className="flex-1 h-9 text-sm border-border/30"
                     />
-                    <Button size="sm" onClick={sendMessage} disabled={!message.trim()} className="h-9">
+                    <Button aria-label="Send message" size="sm" onClick={sendMessage} disabled={!message.trim()} className="h-9">
                       <Send className="h-4 w-4" />
                     </Button>
                   </div>

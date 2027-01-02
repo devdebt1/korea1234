@@ -203,7 +203,7 @@ export const EMBED_SERVERS: EmbedServer[] = [
 
 
 // VidLink theme params keep the embedded player on-brand with the site.
-const VIDLINK_PARAMS = "primaryColor=ec4899&secondaryColor=f9a8d4&iconColor=ffffff&title=true&poster=true&autoplay=false";
+const VIDLINK_PARAMS = "primaryColor=c5f36b&secondaryColor=181b16&iconColor=ffffff&title=true&poster=true&autoplay=false";
 
 const fillEmbedTemplate = (template: string, id: number, season: number, episode: number) => {
   return template

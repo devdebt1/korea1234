@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Play,
@@ -32,13 +32,16 @@ import {
   getImageUrl,
   isAdultRated,
 } from "@/lib/tmdb";
-import { getMovieProgress } from "@/lib/watchHistory";
+import { useWatchProgress } from "@/hooks/useWatchProgress";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const MovieDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const { items: savedPlayback } = useWatchProgress();
   const movieId = parseInt(id || "0");
+  const [resumeParams, setResumeParams] = useSearchParams();
+  const resumeHandled = useRef("");
   const [isPlaying, setIsPlaying] = useState(false);
   const [showTrailer, setShowTrailer] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -73,6 +76,13 @@ const MovieDetail = () => {
   }, [movieId]);
 
   const isAdult = movie ? isAdultRated(movie) : false;
+
+  useEffect(() => {
+    if (!movie || resumeParams.get("play") !== "1" || resumeHandled.current === id) return;
+    resumeHandled.current = id || "";
+    if (isAdult) setShowAgeVerification(true); else setIsPlaying(true);
+    setResumeParams(previous => { const next = new URLSearchParams(previous); next.delete("play"); next.delete("resume"); return next; }, { replace: true });
+  }, [movie, id, isAdult, resumeParams, setResumeParams]);
 
   const handlePlay = () => {
     if (isAdult) setShowAgeVerification(true);
@@ -124,8 +134,8 @@ const MovieDetail = () => {
     videosData?.results.find((v) => v.type === "Trailer" && v.site === "YouTube");
   const director = movie.credits?.crew.find((c) => c.job === "Director");
   const cast = movie.credits?.cast.slice(0, 8) || [];
-  const progress = getMovieProgress(movieId);
-  const progressPercent = progress?.progress || 0;
+  const progress = savedPlayback.find(i => i.tmdb_id === movieId && i.media_type === "movie");
+  const progressPercent = progress?.duration_seconds ? Math.min(100, progress.progress_seconds / progress.duration_seconds * 100) : 0;
 
   return (
     <PageTransition>
@@ -144,6 +154,7 @@ const MovieDetail = () => {
             contentId={movie.id}
             contentType="movie"
             title={movie.title}
+            posterPath={movie.poster_path}
             onClose={() => setIsPlaying(false)}
           />
         )}
